@@ -24,7 +24,6 @@
 
 class C3TextEditorFormatReader8BitPrivate;
 
-class QTextCodec;
 
 ///
 /// \class C3TextEditorFormatReader8Bit
@@ -39,7 +38,7 @@ public:
 	///
 	/// Creates an instance of C3TextEditorFormatReader8Bit
 	///
-	C3TextEditorFormatReader8Bit(QTextCodec * pCodec,bool bByteOrderMark);
+	C3TextEditorFormatReader8Bit(const QString &szTextCodecName,bool bByteOrderMark);
 
 	///
 	/// Destroys the instance of C3TextEditorFormatReader8Bit

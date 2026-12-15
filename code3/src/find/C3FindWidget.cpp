@@ -285,7 +285,7 @@ void C3FindWidget::rebuildFindOperation()
 
 	_p->lFindTargets.clear();
 
-	QRegularExpression::PatternOptions oOptions = QRegularExpression::OptimizeOnFirstUsageOption;
+	QRegularExpression::PatternOptions oOptions = QRegularExpression::NoPatternOption;
 
 	QString szCase = comboBoxGetSelectedData(_p->pSearchCaseSensitivityComboBox);
 	if(szCase == __utf8("caseinsensitive"))

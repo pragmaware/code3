@@ -164,7 +164,12 @@ void C3Application::loadStyleSheet()
 		qDebug("WARNING: Unable to set stylesheet, file not found: will run with default style");
 		return;
 	}
-	f.open(QFile::ReadOnly | QFile::Text);
+	if(!f.open(QFile::ReadOnly | QFile::Text))
+	{
+		qDebug("WARNING: Unable to open stylesheet file: will run with default style");
+		return;
+	}
+
 	QTextStream ts(&f);
 	setStyleSheet(ts.readAll());
 	setStyle(QStyleFactory::create("windows")); // this stile hopefully won't override our settings

@@ -23,7 +23,7 @@
 #include "C3TextEditorRange.h"
 
 #include <QString>
-#include <QLinkedList>
+#include <QList>
 
 #include <qalgorithms.h>
 
@@ -60,7 +60,7 @@ public:
 	C3TextEditorRange oRange;
 	QString szText;
 	Type eType;
-	QLinkedList<C3TextEditorUndo *> lChildren;
+	QList<C3TextEditorUndo *> lChildren;
 public:
 
 	C3TextEditorUndo(Type eUndoType,const C3TextEditorRange &oUndoRange,const QString &szUndoText)

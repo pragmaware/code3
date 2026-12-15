@@ -54,7 +54,7 @@
 #include <QJsonObject>
 #include <QFocusEvent>
 #include <QFile>
-#include <QTextCodec>
+#include <QRegularExpression>
 
 #include <qdrawutil.h>
 
@@ -346,13 +346,13 @@ void C3TextEditor::fillViewMenu(QMenu *pMenu)
 
 	QAction * a = pModeMenu->addAction(__tr("Guess"));
 	a->setData("mode.guess");
-	a->setShortcut(Qt::CTRL + Qt::SHIFT + Qt::Key_M);
+	a->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_M);
 	a->setShortcutContext(Qt::WidgetShortcut);
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(slotViewMenuModeSubmenuActionActivated()));
 	
 	a = pModeMenu->addAction(__tr("Cycle"));
 	a->setData("mode.cycle");
-	a->setShortcut(Qt::CTRL + Qt::Key_M);
+	a->setShortcut(Qt::CTRL | Qt::Key_M);
 	a->setShortcutContext(Qt::WidgetShortcut);
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(slotViewMenuModeSubmenuActionActivated()));
 
@@ -383,11 +383,11 @@ void C3TextEditor::fillViewMenu(QMenu *pMenu)
 	QMenu * pTabSizeMenu = pMenu->addMenu(__tr("Tab Stop Size"));
 
 	a = pTabSizeMenu->addAction(__tr("Increase"),this,SLOT(increaseTabStopSize()));
-	a->setShortcut(Qt::CTRL + Qt::Key_T);
+	a->setShortcut(Qt::CTRL | Qt::Key_T);
 	a->setShortcutContext(Qt::WidgetShortcut);
 
 	a = pTabSizeMenu->addAction(__tr("Decrease"),this,SLOT(decreaseTabStopSize()));
-	a->setShortcut(Qt::CTRL + Qt::SHIFT + Qt::Key_T);
+	a->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_T);
 	a->setShortcutContext(Qt::WidgetShortcut);
 	if(_p->iTabStopSize < 2)
 		a->setEnabled(false);
@@ -395,11 +395,11 @@ void C3TextEditor::fillViewMenu(QMenu *pMenu)
 	QMenu * pAdditionalLineSpacingMenu = pMenu->addMenu(__tr("Line Spacing"));
 
 	a = pAdditionalLineSpacingMenu->addAction(__tr("Increase"),this,SLOT(increaseAdditionalLineSpacing()));
-	a->setShortcut(Qt::CTRL + Qt::Key_L);
+	a->setShortcut(Qt::CTRL | Qt::Key_L);
 	a->setShortcutContext(Qt::WidgetShortcut);
 
 	a = pAdditionalLineSpacingMenu->addAction(__tr("Decrease"),this,SLOT(decreaseAdditionalLineSpacing()));
-	a->setShortcut(Qt::CTRL + Qt::SHIFT + Qt::Key_L);
+	a->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_L);
 	a->setShortcutContext(Qt::WidgetShortcut);
 	if(_p->iAdditionalLineSpacing < 1)
 		a->setEnabled(false);
@@ -429,7 +429,7 @@ void C3TextEditor::fillViewMenu(QMenu *pMenu)
 			);
 	}
 
-	a->setShortcut(Qt::CTRL + Qt::Key_R);
+	a->setShortcut(Qt::CTRL | Qt::Key_R);
 	a->setShortcutContext(Qt::WidgetShortcut);
 
 
@@ -452,7 +452,7 @@ void C3TextEditor::fillEditMenu(QMenu *pMenu)
 			pPixmapCache->pixmap(__utf8("general/20px/edit-select-all.png")),
 			__tr("Select All")
 		);
-	a->setShortcut(Qt::CTRL + Qt::Key_A);
+	a->setShortcut(Qt::CTRL | Qt::Key_A);
 	a->setShortcutContext(Qt::WidgetShortcut);
 
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(selectAll()));
@@ -468,7 +468,7 @@ void C3TextEditor::fillEditMenuAddUndo(QMenu * pMenu)
 		);
 	if(!undoAvailable())
 		a->setEnabled(false);
-	a->setShortcut(Qt::CTRL + Qt::Key_Z);
+	a->setShortcut(Qt::CTRL | Qt::Key_Z);
 	a->setShortcutContext(Qt::WidgetShortcut);
 
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(undo()));
@@ -484,7 +484,7 @@ void C3TextEditor::fillEditMenuAddCopyCutAndPaste(QMenu * pMenu)
 		);
 	if(_p->oSelection.isEmpty())
 		a->setEnabled(false);
-	a->setShortcut(Qt::CTRL + Qt::Key_C);
+	a->setShortcut(Qt::CTRL | Qt::Key_C);
 	a->setShortcutContext(Qt::WidgetShortcut);
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(copy()));
 
@@ -494,7 +494,7 @@ void C3TextEditor::fillEditMenuAddCopyCutAndPaste(QMenu * pMenu)
 		);
 	if(_p->oSelection.isEmpty() || readOnly())
 		a->setEnabled(false);
-	a->setShortcut(Qt::CTRL + Qt::Key_X);
+	a->setShortcut(Qt::CTRL | Qt::Key_X);
 	a->setShortcutContext(Qt::WidgetShortcut);
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(cut()));
 
@@ -504,7 +504,7 @@ void C3TextEditor::fillEditMenuAddCopyCutAndPaste(QMenu * pMenu)
 		);
 	if(readOnly())
 		a->setEnabled(false);
-	a->setShortcut(Qt::CTRL + Qt::Key_V);
+	a->setShortcut(Qt::CTRL | Qt::Key_V);
 	a->setShortcutContext(Qt::WidgetShortcut);
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(paste()));
 }
@@ -710,7 +710,7 @@ QString C3TextEditor::guessBestFormat(const QByteArray &data)
 		if(idx >= 0)
 		{
 			QString ba = QString::fromUtf8(data.mid(idx+9));
-			idx = ba.indexOf(QRegExp("[ 	,;\\r\\n]"));
+			idx = ba.indexOf(QRegularExpression(__ascii("[ \t,;\\r\\n]")));
 			if(idx >= 0)
 				ba = ba.left(idx);
 				
@@ -927,13 +927,13 @@ void C3TextEditor::computeFontMetrics()
 	if(_p->iFontLineSpacing < iAuxLineSpacing)
 		_p->iFontLineSpacing = iAuxLineSpacing;
 	_p->iFontLineSpacing += _p->iAdditionalLineSpacing;
-	_p->fFontTabStopWidth = _p->pFontMetrics->width(QChar(' ')) * _p->iTabStopSize;
-	_p->fFontElisionWidth = _p->pFontMetrics->width(__utf8("…"));
+	_p->fFontTabStopWidth = _p->pFontMetrics->horizontalAdvance(QChar(' ')) * _p->iTabStopSize;
+	_p->fFontElisionWidth = _p->pFontMetrics->horizontalAdvance(__utf8("…"));
 
 	static QString szZeroes = __ascii("0000000000");
 
 	for(int i=0;i<10;i++)
-		_p->fFontZeroSequenceWidths[i] = _p->pFontMetrics->width(szZeroes.left(i));
+		_p->fFontZeroSequenceWidths[i] = _p->pFontMetrics->horizontalAdvance(szZeroes.left(i));
 }
 
 QString C3TextEditor::relatedFilePathWithExtension(const QString &szExt,bool bTryHarder,void * pFindFileOptions)
@@ -2003,8 +2003,6 @@ bool C3TextEditor::saveTemporaryFile(const QString &szFilePath,QString &szError,
 		return false;
 	}
 
-	QTextCodec::ConverterState oState;
-
 	C3TextEditorLinesLocker oLocker(_p);
 
 	int c = _p->lLines.count();
@@ -2014,9 +2012,6 @@ bool C3TextEditor::saveTemporaryFile(const QString &szFilePath,QString &szError,
 	QByteArray ba;
 
 	C3TextEditorLine * pLine;
-
-	QTextCodec * pTextCodec = QTextCodec::codecForName("UTF-8");
-	Q_ASSERT(pTextCodec);
 
 	while(i < c-1)
 	{
@@ -2028,7 +2023,7 @@ bool C3TextEditor::saveTemporaryFile(const QString &szFilePath,QString &szError,
 
 		pLine = _p->lLines.at(i);
 	
-		ba = pTextCodec->fromUnicode(pLine->szText.unicode(),pLine->szText.length(),&oState);
+		ba = pLine->szText.toUtf8();
 		ba.append('\n');
 		if(f.write(ba) != ba.size())
 		{
@@ -2050,7 +2045,7 @@ bool C3TextEditor::saveTemporaryFile(const QString &szFilePath,QString &szError,
 	// last line without newline
 	if(!pLine->szText.isEmpty())
 	{
-		ba = pTextCodec->fromUnicode(pLine->szText.unicode(),pLine->szText.length(),&oState);
+		ba = pLine->szText.toUtf8();
 		if(f.write(ba) != ba.size())
 		{
 			QString szDetail = f.errorString();
@@ -2061,7 +2056,7 @@ bool C3TextEditor::saveTemporaryFile(const QString &szFilePath,QString &szError,
 	
 	if(!szTrailer.isEmpty())
 	{
-		ba = pTextCodec->fromUnicode(szTrailer.unicode(),szTrailer.length(),&oState);
+		ba = szTrailer.toUtf8();
 		if(f.write(ba) != ba.size())
 		{
 			QString szDetail = f.errorString();

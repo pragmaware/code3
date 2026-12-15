@@ -59,7 +59,7 @@ void C3TextEditor::fillSymbolMenu(QMenu * pMenu)
 				__tr("Identify '%1'").arg(oContextFull.szText),
 			SLOT(triggerSymbolIdentification()),
 			!oContextFull.szText.isEmpty(),
-			Qt::CTRL + Qt::Key_I
+			Qt::CTRL | Qt::Key_I
 		);
 
 	ACTION(
@@ -68,7 +68,7 @@ void C3TextEditor::fillSymbolMenu(QMenu * pMenu)
 				__tr("Identify '%1' (Ignore Context)").arg(oContextFull.szText),
 			SLOT(triggerSymbolIdentificationNoContextFilter()),
 			!oContextFull.szText.isEmpty(),
-			Qt::CTRL + Qt::ALT + Qt::Key_I
+			Qt::CTRL | Qt::ALT | Qt::Key_I
 		);
 
 	pMenu->addSeparator();
@@ -79,7 +79,7 @@ void C3TextEditor::fillSymbolMenu(QMenu * pMenu)
 				__tr("Complete '%1'").arg(oContextLeft.szText),
 			SLOT(triggerSymbolCompletion()),
 			!readOnly(),
-			Qt::CTRL + Qt::Key_Space
+			Qt::CTRL | Qt::Key_Space
 		);
 
 	ACTION(
@@ -88,7 +88,7 @@ void C3TextEditor::fillSymbolMenu(QMenu * pMenu)
 				__tr("Complete '%1' (Ignore Context)").arg(oContextLeft.szText),
 			SLOT(triggerSymbolCompletionNoContextFilter()),
 			(!readOnly()) && (!oContextLeft.szText.isEmpty()),
-			Qt::CTRL + Qt::ALT + Qt::Key_Space
+			Qt::CTRL | Qt::ALT | Qt::Key_Space
 		);
 
 	pMenu->addSeparator();
@@ -99,7 +99,7 @@ void C3TextEditor::fillSymbolMenu(QMenu * pMenu)
 				__tr("Grep '%1' in Workspace").arg(oContextFull.szText),
 			SLOT(grepCurrentSymbolInWorkspace()),
 			(!oContextFull.szText.isEmpty()) && (!C3Workspace::currentWorkspace()->isDefault()),
-			Qt::CTRL + Qt::ALT + Qt::Key_F
+			Qt::CTRL | Qt::ALT | Qt::Key_F
 		);
 
 	ACTION(
@@ -108,7 +108,7 @@ void C3TextEditor::fillSymbolMenu(QMenu * pMenu)
 				__tr("Grep '%1' in Current Directory").arg(oContextFull.szText),
 			SLOT(grepCurrentSymbolInCurrentDirectory()),
 			!oContextFull.szText.isEmpty(),
-			Qt::CTRL + Qt::SHIFT + Qt::Key_F
+			Qt::CTRL | Qt::SHIFT | Qt::Key_F
 		);
 }
 

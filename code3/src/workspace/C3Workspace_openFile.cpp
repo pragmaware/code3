@@ -52,9 +52,8 @@ void C3Workspace::abortAllOpenFileWorkers()
 			_p->oOpenFileWorkerHashMutex.lock();
 		} else {
 			// Abort succeeded. The worker will no longer call us back here.
-#if QT_VERSION >= 0x50500
-			QThreadPool::globalInstance()->cancel(pWorker);
-#endif
+			if(QThreadPool::globalInstance()->tryTake(pWorker))
+				delete pWorker;
 		}
 	}
 	_p->oOpenFileWorkerHash.clear();

@@ -110,7 +110,7 @@ void C3TextEditorFormatReader::error(const QString &szError)
 	_p->szError = szError;
 }
 
-void C3TextEditorFormatReader::emitLines(QLinkedList<C3TextEditorLine *> &lLines)
+void C3TextEditorFormatReader::emitLines(QList<C3TextEditorLine *> &lLines)
 {
 	_p->oMutex.lock();
 	if(_p->pEditor)

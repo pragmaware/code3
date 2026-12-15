@@ -25,7 +25,7 @@ class C3DebugContextGlobals
 {
 public:
 	QMutex oMutex;
-	QByteArray szIndentPrefix;
+	QString szIndentPrefix;
 };
 
 static C3DebugContextGlobals g_oDebugContextGlobals;
@@ -45,7 +45,7 @@ C3DebugContext::C3DebugContext(const char * szContext,...)
 	va_list list;
 	va_start(list,szContext);
 
-	m_p->m_szContext.vsprintf(szContext,list);
+	m_p->m_szContext = QString::vasprintf(szContext,list);
 
 	va_end(list);
 	
@@ -89,7 +89,7 @@ void C3DebugContext::trace(const char * szFmt,...)
 	va_start(list,szFmt);
 
 	QString szTxt;
-	szTxt.vsprintf(szFmt,list);
+	szTxt = QString::vasprintf(szFmt,list);
 
 	va_end(list);
 	

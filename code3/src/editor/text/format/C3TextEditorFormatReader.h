@@ -79,7 +79,7 @@ protected:
 
 	// Emit a list of lines.
 	// The list is cleared upon return and ownership is transferred
-	void emitLines(QLinkedList<C3TextEditorLine *> &lLines);
+	void emitLines(QList<C3TextEditorLine *> &lLines);
 
 	virtual void runInternal() = 0;
 

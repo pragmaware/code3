@@ -469,7 +469,7 @@ mark_as_unterminated_string:
 	else
 		pColor = &(m_p->pCoreData->pOptions->oUnterminatedStringTextColor);
 
-	QLinkedList<C3TextEditorLine::Block *>::iterator it = m_p->pLine->lBlocks.end();
+	QList<C3TextEditorLine::Block *>::iterator it = m_p->pLine->lBlocks.end();
 	while(iBlockCount > 0)
 	{
 		iBlockCount--;
@@ -631,7 +631,7 @@ mark_as_unterminated_string:
 	else
 		pColor = &(m_p->pCoreData->pOptions->oUnterminatedStringTextColor);
 
-	QLinkedList<C3TextEditorLine::Block *>::iterator it = m_p->pLine->lBlocks.end();
+	QList<C3TextEditorLine::Block *>::iterator it = m_p->pLine->lBlocks.end();
 	while(iBlockCount > 0)
 	{
 		iBlockCount--;

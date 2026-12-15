@@ -28,9 +28,6 @@ public:
 	C3Process();
 	virtual ~C3Process();
 
-protected:
-	virtual void setupChildProcess();
-
 }; // class C3Process
 
 #endif //!_C3Process_h_

@@ -52,7 +52,7 @@ C3TextEditorOptionsWidgetColors::C3TextEditorOptionsWidgetColors(const QString &
 	C3OptionEditorScrollArea * pArea = addScrollArea();
 
 	C3OptionsWidget * w = pArea->childOptionsWidget();
-	w->gridLayout()->setMargin(10);
+	w->gridLayout()->setContentsMargins(10,10,10,10);
 
 	C3OptionEditorColor * ed;
 

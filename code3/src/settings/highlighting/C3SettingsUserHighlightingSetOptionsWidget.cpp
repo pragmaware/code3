@@ -44,7 +44,7 @@ C3SettingsUserHighlightingSetOptionsWidget::C3SettingsUserHighlightingSetOptions
 	
 	gridLayout()->addWidget(_p->pContainer,0,0,1,3);
 	
-	gridLayout()->setMargin(0);
+	gridLayout()->setContentsMargins(0,0,0,0);
 
 	createWidgets();
 }

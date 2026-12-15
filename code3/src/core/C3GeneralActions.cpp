@@ -70,7 +70,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Save"),
 			__tr("Save the current file"),
 			SLOT(documentSave()),
-			Qt::CTRL + Qt::Key_S
+			Qt::CTRL | Qt::Key_S
 		);
 
 	CREATE_ACTION(
@@ -79,7 +79,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Save As..."),
 			__tr("Save the current file with a new name or format"),
 			SLOT(documentSaveAs()),
-			Qt::CTRL + Qt::SHIFT + Qt::Key_S
+			Qt::CTRL | Qt::SHIFT | Qt::Key_S
 		);
 
 	CREATE_ACTION(
@@ -88,7 +88,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Save All"),
 			__tr("Save all the modified files"),
 			SLOT(documentSaveAllSlot()),
-			Qt::CTRL + Qt::ALT + Qt::SHIFT + Qt::Key_S
+			Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_S
 		);
 
 	CREATE_ACTION(
@@ -97,7 +97,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Open..."),
 			__tr("Open a file from storage"),
 			SLOT(documentOpen()),
-			Qt::CTRL + Qt::Key_O
+			Qt::CTRL | Qt::Key_O
 		);
 
 	CREATE_ACTION(
@@ -106,7 +106,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("New..."),
 			__tr("Create a new document"),
 			SLOT(documentNew()),
-			Qt::CTRL + Qt::Key_N
+			Qt::CTRL | Qt::Key_N
 		);
 
 	CREATE_ACTION(
@@ -115,7 +115,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Close"),
 			__tr("Close the current document"),
 			SLOT(documentClose()),
-			Qt::CTRL + Qt::SHIFT + Qt::Key_Q
+			Qt::CTRL | Qt::SHIFT | Qt::Key_Q
 		);
 
 	CREATE_ACTION(
@@ -124,7 +124,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Find and Replace..."),
 			__tr("Toggle the find & replace window"),
 			SLOT(toggleFindWidget()),
-			Qt::CTRL + Qt::Key_F
+			Qt::CTRL | Qt::Key_F
 		);
 
 	CREATE_ACTION(
@@ -133,7 +133,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Grep in Workspace..."),
 			__tr("Toggle the find & replace window in grep mode"),
 			SLOT(toggleFindWidgetGrep()),
-			Qt::CTRL + Qt::SHIFT + Qt::Key_F
+			Qt::CTRL | Qt::SHIFT | Qt::Key_F
 		);
 
 
@@ -143,7 +143,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Save As..."),
 			__tr("Saves the current workspace to a new file"),
 			SLOT(workspaceSaveAs()),
-			Qt::CTRL + Qt::SHIFT + Qt::Key_W
+			Qt::CTRL | Qt::SHIFT | Qt::Key_W
 		);
 
 	CREATE_ACTION(
@@ -152,7 +152,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Open..."),
 			__tr("Open a workspace file"),
 			SLOT(workspaceOpen()),
-			Qt::CTRL + Qt::SHIFT + Qt::Key_Y
+			Qt::CTRL | Qt::SHIFT | Qt::Key_Y
 		);
 
 
@@ -162,7 +162,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Close"),
 			__tr("Closes the current workspace"),
 			SLOT(workspaceClose()),
-			Qt::CTRL + Qt::SHIFT + Qt::Key_E
+			Qt::CTRL | Qt::SHIFT | Qt::Key_E
 		);
 
 	CREATE_ACTION(
@@ -171,7 +171,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Properties..."),
 			__tr("Edits the properties of the current workspace"),
 			SLOT(workspaceProperties()),
-			Qt::CTRL + Qt::SHIFT + Qt::Key_R
+			Qt::CTRL | Qt::SHIFT | Qt::Key_R
 		);
 	
 	CREATE_ACTION(
@@ -180,7 +180,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Configure C3..."),
 			__tr("Shows the C3 general configuration dialog"),
 			SLOT(configureC3()),
-			Qt::CTRL + Qt::SHIFT + Qt::ALT + Qt::Key_P
+			Qt::CTRL | Qt::SHIFT | Qt::ALT | Qt::Key_P
 		);
 
 	CREATE_ACTION(
@@ -189,7 +189,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Open Related File"),
 			__tr("Attempts to open a file related to the current one"),
 			SLOT(openRelatedFile()),
-			Qt::CTRL + Qt::Key_R
+			Qt::CTRL | Qt::Key_R
 		);
 		
 	CREATE_ACTION(
@@ -198,7 +198,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Back in History"),
 			__tr("Navigates to the previous document in the history"),
 			SLOT(historyBack()),
-			Qt::ALT + Qt::Key_Left
+			Qt::ALT | Qt::Key_Left
 		);
 
 	m_pHistoryBackMenu = new QMenu(C3MainWindow::instance());
@@ -213,7 +213,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Back in History"),
 			__tr("Navigates to the previous document in the history"),
 			SLOT(historyForward()),
-			Qt::ALT + Qt::Key_Right
+			Qt::ALT | Qt::Key_Right
 		);
 
 	m_pHistoryForwardMenu = new QMenu(C3MainWindow::instance());
@@ -228,7 +228,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Start External Command"),
 			__tr("Starts the currently selected external command"),
 			SLOT(startCurrentExternalCommand()),
-			Qt::ALT + Qt::Key_T
+			Qt::ALT | Qt::Key_T
 		);
 
 	CREATE_ACTION(
@@ -237,7 +237,7 @@ C3GeneralActions::C3GeneralActions(C3MainWindow * pMainWindow)
 			__tr("Stop External Command"),
 			__tr("Stops the currently selected external command"),
 			SLOT(stopCurrentExternalCommand()),
-			Qt::ALT + Qt::Key_Y
+			Qt::ALT | Qt::Key_Y
 		);
 
 }

@@ -22,7 +22,7 @@
 #include "C3StringUtils.h"
 
 #include <QStringList>
-#include <QRegExp>
+#include <QRegularExpression>
 
 class C3NewJavaClassGeneratorPrivate
 {

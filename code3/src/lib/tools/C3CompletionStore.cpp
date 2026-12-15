@@ -81,7 +81,7 @@ void C3CompletionStore::addCompletion(const QString &szText)
 		pSubHash->insert(uu,sl);
 		sl->append(szText);
 	} else {
-		QStringList::iterator i = qLowerBound(sl->begin(),sl->end(),szText);
+		QStringList::iterator i = std::lower_bound(sl->begin(),sl->end(),szText);
 		if((i != sl->end()) && (*i == szText))
 			return;
 		sl->insert(i,szText);
@@ -115,7 +115,7 @@ void C3CompletionStore::getCompletions(const QString &szText,QStringList &lBuffe
 				if(!s.startsWith(szText))
 					continue;
 		
-				QStringList::iterator i = qLowerBound(lBuffer.begin(),lBuffer.end(),s);
+				QStringList::iterator i = std::lower_bound(lBuffer.begin(),lBuffer.end(),s);
 				if((i != lBuffer.end()) && (*i == s))
 					continue; // already there
 
@@ -138,7 +138,7 @@ void C3CompletionStore::getCompletions(const QString &szText,QStringList &lBuffe
 			if(!s.startsWith(szText))
 				continue;
 	
-			QStringList::iterator i = qLowerBound(lBuffer.begin(),lBuffer.end(),s);
+			QStringList::iterator i = std::lower_bound(lBuffer.begin(),lBuffer.end(),s);
 			if((i != lBuffer.end()) && (*i == s))
 				continue; // already there
 	

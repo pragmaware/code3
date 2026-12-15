@@ -43,9 +43,8 @@ void C3TextEditor::ensureNoRunningRead()
 		
 		if(_p->pReader)
 		{
-#if QT_VERSION >= 0x050500
-			QThreadPool::globalInstance()->cancel(_p->pReader);
-#endif
+			if(QThreadPool::globalInstance()->tryTake(_p->pReader))
+				delete _p->pReader;
 			_p->pReader = NULL;
 		}
 	}
@@ -132,7 +131,7 @@ void C3TextEditor::slotReaderWakeUp()
 		layout();
 }
 
-void C3TextEditor::readerAppendLines(C3TextEditorFormatReader * pReader,QLinkedList<C3TextEditorLine *> &lLines)
+void C3TextEditor::readerAppendLines(C3TextEditorFormatReader * pReader,QList<C3TextEditorLine *> &lLines)
 {
 	// This is called on a slave thread!
 	_p->oReaderMutex.lock();

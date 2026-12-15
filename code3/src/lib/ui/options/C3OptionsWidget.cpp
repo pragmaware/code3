@@ -74,7 +74,7 @@ C3OptionsWidget::C3OptionsWidget(const QString &szTitle,QWidget * pParent)
 
 	_p->pLayout = new QGridLayout(this);
 
-	_p->pLayout->setMargin(0);
+	_p->pLayout->setContentsMargins(0,0,0,0);
 	_p->pLayout->setSpacing(3);
 	
 	_p->pLayout->setColumnStretch(2,200);

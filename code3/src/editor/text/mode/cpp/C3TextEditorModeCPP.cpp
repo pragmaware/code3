@@ -58,21 +58,21 @@ void C3TextEditorModeCPP::fillCodeMenu(QMenu * pCodeMenu)
 {
 	QAction * a = pCodeMenu->addAction(__tr("Generate Member Variable..."));
 
-	a->setShortcut(Qt::CTRL + Qt::Key_G);
+	a->setShortcut(Qt::CTRL | Qt::Key_G);
 	a->setShortcutContext(Qt::WidgetShortcut);
 
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(slotGenerateMemberVariable()));
 
 	a = pCodeMenu->addAction(__tr("Generate Member Function..."));
 
-	a->setShortcut(Qt::CTRL + Qt::Key_H);
+	a->setShortcut(Qt::CTRL | Qt::Key_H);
 	a->setShortcutContext(Qt::WidgetShortcut);
 
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(slotGenerateMemberFunction()));
 
 	a = pCodeMenu->addAction(__tr("Add Include File..."));
 
-	a->setShortcut(Qt::CTRL + Qt::Key_J);
+	a->setShortcut(Qt::CTRL | Qt::Key_J);
 	a->setShortcutContext(Qt::WidgetShortcut);
 
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(slotAddIncludeFile()));
@@ -80,7 +80,7 @@ void C3TextEditorModeCPP::fillCodeMenu(QMenu * pCodeMenu)
 	
 	a = pCodeMenu->addAction(__tr("Generate Enum Switch..."));
 
-	a->setShortcut(Qt::CTRL + Qt::Key_K);
+	a->setShortcut(Qt::CTRL | Qt::Key_K);
 	a->setShortcutContext(Qt::WidgetShortcut);
 
 	QObject::connect(a,SIGNAL(triggered()),this,SLOT(slotGenerateEnumSwitch()));

@@ -52,7 +52,7 @@ protected:
 	// Use C3TextEditorLinesLocker helper when you need to lock.
 	//
 	// This mutex is recursive.
-	QMutex lLinesMutex;
+	QRecursiveMutex lLinesMutex;
 
 public:
 	// The options
@@ -85,7 +85,6 @@ public:
 	
 public:
 	C3TextEditorCoreData()
-		: lLinesMutex(QMutex::Recursive)
 	{
 	}
 };

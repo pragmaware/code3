@@ -383,7 +383,7 @@ void C3MainWindow::createToolBar()
 	_p->pToolBar->addSeparator();
 
 	_p->pExternalCommandsComboBox = new QComboBox(_p->pToolBar);
-	_p->pExternalCommandsComboBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLength);
+	_p->pExternalCommandsComboBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
 	_p->pExternalCommandsComboBox->setMinimumContentsLength(25);
 	QObject::connect(_p->pExternalCommandsComboBox,SIGNAL(currentIndexChanged(int)),this,SLOT(slotExternalCommandsComboBoxCurrentIndexChanged(int)));
 	_p->pToolBar->addWidget(_p->pExternalCommandsComboBox);

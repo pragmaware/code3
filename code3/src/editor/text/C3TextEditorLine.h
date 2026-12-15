@@ -21,7 +21,7 @@
 #include "c3_config.h"
 
 #include <QString>
-#include <QLinkedList>
+#include <QList>
 #include <QtAlgorithms>
 #include <QColor>
 
@@ -82,7 +82,7 @@ public:
 	// This is written by the modes.
 	
 	// The line blocks
-	QLinkedList<Block *> lBlocks;
+	QList<Block *> lBlocks;
 	
 	C3TextEditorLinePayload * pPayload;
 

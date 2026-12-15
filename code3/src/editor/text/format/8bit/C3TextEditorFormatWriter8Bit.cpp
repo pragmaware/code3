@@ -18,24 +18,22 @@
 #include "C3TextEditorFormatWriter8Bit.h"
 
 #include <QFile>
-#include <QTextCodec>
+#include <QStringEncoder>
 
 class C3TextEditorFormatWriter8BitPrivate
 {
 public:
 	bool bByteOrderMark;
-	QTextCodec * pTextCodec;
+	QString szTextCodecName;
 };
 
 #define _p m_pC3TEFWB
 
-C3TextEditorFormatWriter8Bit::C3TextEditorFormatWriter8Bit(QTextCodec * pCodec,bool bByteOrderMark)
+C3TextEditorFormatWriter8Bit::C3TextEditorFormatWriter8Bit(const QString &szTextCodecName,bool bByteOrderMark)
 	: C3TextEditorFormatWriter()
 {
-	Q_ASSERT(pCodec);
-
 	_p = new C3TextEditorFormatWriter8BitPrivate();
-	_p->pTextCodec = pCodec;
+	_p->szTextCodecName = szTextCodecName;
 	_p->bByteOrderMark = bByteOrderMark;
 }
 
@@ -55,7 +53,13 @@ bool C3TextEditorFormatWriter8Bit::write(const QString &szPath,QList<C3TextEdito
 		return false;
 	}
 
-	QTextCodec::ConverterState oState(QTextCodec::IgnoreHeader);
+	// The byte order mark, if any, is written explicitly below
+	QStringEncoder oEncoder(_p->szTextCodecName);
+	if(!oEncoder.isValid())
+	{
+		szError = __tr("Unsupported text encoding %1").arg(_p->szTextCodecName);
+		return false;
+	}
 
 	int c = lLines.count();
 	
@@ -85,7 +89,7 @@ bool C3TextEditorFormatWriter8Bit::write(const QString &szPath,QList<C3TextEdito
 	{
 		pLine = lLines.at(i);
 	
-		ba = _p->pTextCodec->fromUnicode(pLine->szText.unicode(),pLine->szText.length(),&oState);
+		ba = oEncoder.encode(pLine->szText);
 		ba.append('\n');
 		if(f.write(ba) != ba.size())
 		{
@@ -101,7 +105,7 @@ bool C3TextEditorFormatWriter8Bit::write(const QString &szPath,QList<C3TextEdito
 	// last line without newline
 	if(!pLine->szText.isEmpty())
 	{
-		ba = _p->pTextCodec->fromUnicode(pLine->szText.unicode(),pLine->szText.length(),&oState);
+		ba = oEncoder.encode(pLine->szText);
 		if(f.write(ba) != ba.size())
 		{
 			QString szDetail = f.errorString();

@@ -473,7 +473,7 @@ C3SymbolNamespace * C3SymbolScope::findNamespace(const QString &szIdentifier)
 	C3Symbol oTmp(NULL);
 	oTmp.setIdentifier(szIdentifier);
 
-	C3SymbolList::iterator i = qLowerBound(m_pSymbols->begin(),end,&oTmp,C3Symbol::symbolIdentifierLessThan);
+	C3SymbolList::iterator i = std::lower_bound(m_pSymbols->begin(),end,&oTmp,C3Symbol::symbolIdentifierLessThan);
 
 	while(i != end)
 	{

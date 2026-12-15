@@ -22,7 +22,7 @@
 #include "C3StringUtils.h"
 
 #include <QStringList>
-#include <QRegExp>
+#include <QRegularExpression>
 
 class C3NewCPPClassGeneratorPrivate
 {
@@ -129,7 +129,7 @@ void C3NewCPPClassGenerator::fixSettings()
 	if(_p->pSettings->bHideMembersViaPrivateClass)
 	{
 		QString szTmp = _p->pSettings->szClassName;
-		szTmp.replace(QRegExp("[^A-Z]"),QString());
+		szTmp.replace(QRegularExpression("[^A-Z]"),QString());
 		if(szTmp.isEmpty())
 			szTmp = "Private";
 		_p->pSettings->szPrivateMemberName = __utf8("m_p%1").arg(szTmp);
@@ -146,7 +146,7 @@ bool C3NewCPPClassGenerator::needsCPPFile()
 QString C3NewCPPClassGenerator::generateDeclaration()
 {
 	// Includes first.
-	QStringList lRawIncludes = _p->pSettings->szBaseClassIncludeFiles.split(QChar(','),QString::SkipEmptyParts);
+	QStringList lRawIncludes = _p->pSettings->szBaseClassIncludeFiles.split(QChar(','),Qt::SkipEmptyParts);
 
 	QStringList lIncludes;
 
@@ -672,7 +672,7 @@ QString C3NewCPPClassGenerator::generateH()
 	if(idx >= 0)
 		szFileName = szFileName.left(idx);
 
-	szFileName.replace(QRegExp("[^A-Za-z0-9_]"),"_");
+	szFileName.replace(QRegularExpression("[^A-Za-z0-9_]"),"_");
 
 	QString szGuard = __utf8("_%1_").arg(szFileName);
 	

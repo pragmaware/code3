@@ -57,7 +57,7 @@ C3NewDialog::C3NewDialog()
 
 	QLabel * l = new QLabel(this);
 	l->setText(__tr("Please select the type of document or object you want to create"));
-	l->setMargin(5);
+	l->setContentsMargins(5,5,5,5);
 	l->setWordWrap(true);
 	l->setAlignment(Qt::AlignCenter);
 	
@@ -91,7 +91,7 @@ C3NewDialog::C3NewDialog()
 	QObject::connect(_p->pOkButton,SIGNAL(clicked()),this,SLOT(slotOkClicked()));
 	_p->pLayout->addWidget(_p->pOkButton,2,2);
 	
-	_p->pLayout->setMargin(10);
+	_p->pLayout->setContentsMargins(10,10,10,10);
 	_p->pLayout->setSpacing(5);
 	_p->pLayout->setRowStretch(1,100);
 	_p->pLayout->setColumnStretch(0,100);

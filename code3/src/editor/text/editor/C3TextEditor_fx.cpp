@@ -558,9 +558,11 @@ void C3TextEditor::fxFormatXML()
 					return true;
 
 				QDomDocument oDoc;
-				QString szError;
-				if(!oDoc.setContent(szText,&szError))
+				QDomDocument::ParseResult oResult = oDoc.setContent(szText);
+				if(!oResult)
 				{
+					QString szError = oResult.errorMessage;
+
 					QMessageBox::critical(
 							this,
 							__tr("XML Parse Error"),

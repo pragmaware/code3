@@ -82,7 +82,7 @@ C3Symbol * C3SymbolFile::findContext(unsigned int uLineNumber)
 
 	m_oSearchSymbol.setLineNumber(uLineNumber);
 
-	C3SymbolList::iterator i = qLowerBound(m_lContextMap.begin(),m_lContextMap.end(),&(m_oSearchSymbol),C3Symbol::symbolLineNumberLessThan);
+	C3SymbolList::iterator i = std::lower_bound(m_lContextMap.begin(),m_lContextMap.end(),&(m_oSearchSymbol),C3Symbol::symbolLineNumberLessThan);
 
 	C3Symbol * t;
 

@@ -21,7 +21,7 @@
 
 #include "C3OptionsWidget.h"
 
-class QStringList;
+#include <QStringList>
 class C3SettingsUserHighlightingSetOptionsWidgetPrivate;
 class C3SettingsUserHighlightingSet;
 

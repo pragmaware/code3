@@ -54,9 +54,8 @@ void C3Workspace::abortFileScanWorker()
 	} else {
 		// Abort succeeded.
 		// From here on the worker will no longer call us back
-#if QT_VERSION >= 0x50500
-		QThreadPool::globalInstance()->cancel(_p->pFileScanWorker);
-#endif
+		if(QThreadPool::globalInstance()->tryTake(_p->pFileScanWorker))
+			delete _p->pFileScanWorker;
 		_p->pFileScanWorker = NULL;
 		_p->oFileCompletionMutex.unlock();
 	}

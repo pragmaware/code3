@@ -53,7 +53,7 @@ C3MessageWidget::C3MessageWidget(QWidget * pParent)
 	_p->pTextLabel->setWordWrap(true);
 	_p->pLayout->addWidget(_p->pTextLabel,0,1);
 	
-	_p->pLayout->setMargin(MARGIN);
+	_p->pLayout->setContentsMargins(MARGIN,MARGIN,MARGIN,MARGIN);
 	_p->pLayout->setSpacing(SPACING);
 	
 	QWidget * pSpacer = new QWidget(this);
@@ -63,7 +63,7 @@ C3MessageWidget::C3MessageWidget(QWidget * pParent)
 	_p->pLayout->setColumnMinimumWidth(2,34);
 	
 	setAutoFillBackground(true);
-	setBackgroundRole(QPalette::Background);
+	setBackgroundRole(QPalette::Window);
 }
 
 C3MessageWidget::~C3MessageWidget()
@@ -109,7 +109,7 @@ int C3MessageWidget::heightForWidth(int iWidth)
 void C3MessageWidget::paintEvent(QPaintEvent *)
 {
 	QStyleOption opt;
-	opt.init(this);
+	opt.initFrom(this);
 	QPainter p(this);
 	style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
 }

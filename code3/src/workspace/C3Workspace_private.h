@@ -38,7 +38,7 @@ public:
 
 	// This mutex locks changes to the hEditors hash. It does not protect reads!
 	// and is used in lockEditor()
-	QMutex oEditorsMutex;
+	QRecursiveMutex oEditorsMutex;
 	QHash<int,C3Editor *> hEditors;
 
 	QMutex oOpenFileWorkerHashMutex;
@@ -80,7 +80,6 @@ public:
 	
 public:
 	C3WorkspacePrivate()
-		: oEditorsMutex(QMutex::Recursive)
 	{
 	}
 };

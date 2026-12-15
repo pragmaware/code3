@@ -22,15 +22,15 @@
 C3Process::C3Process()
 	: QProcess()
 {
+#ifdef Q_OS_UNIX
+	setChildProcessModifier([]() {
+		// disable buffering on stdout/stderr
+		std::setvbuf(stdout,NULL,_IONBF,0);
+		std::setvbuf(stderr,NULL,_IONBF,0);
+	});
+#endif
 }
 
 C3Process::~C3Process()
 {
-}
-
-void C3Process::setupChildProcess()
-{
-	// disable buffering on stdout/stderr
-	std::setvbuf(stdout,NULL,_IONBF,0);
-	std::setvbuf(stderr,NULL,_IONBF,0);
 }

@@ -259,12 +259,19 @@ bool C3TextEditorModeCPPAddIncludeDialog::commit()
 	{
 		_p->pEditor->restoreCursorAndScrollBarState(oSave);
 
-		return QMessageBox::information(
-				this,
+		QMessageBox oBox(
+				QMessageBox::Information,
 				__tr("Include Present"),
 				__tr("The include file %1 is already present").arg(szFile),
-				__tr("Close"),__tr("Choose Other")
-			) == 0;
+				QMessageBox::NoButton,
+				this
+			);
+
+		QPushButton * pClose = oBox.addButton(__tr("Close"),QMessageBox::AcceptRole);
+		oBox.addButton(__tr("Choose Other"),QMessageBox::RejectRole);
+		oBox.exec();
+
+		return oBox.clickedButton() == pClose;
 	}
 	
 	C3Workspace::currentWorkspace()->path();

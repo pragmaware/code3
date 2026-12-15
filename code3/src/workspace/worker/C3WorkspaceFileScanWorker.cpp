@@ -24,7 +24,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QHash>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QList>
 
 class C3WorkspaceFileScanWorkerPrivate
@@ -34,8 +34,8 @@ public:
 	C3Workspace * pWorkspace;
 	QString szCurrentRootPath; // includes trailing slash
 	QStringList lPaths;
-	QList<QRegExp> lFileExclusionPatterns;
-	QList<QRegExp> lDirectoryExclusionPatterns;
+	QList<QRegularExpression> lFileExclusionPatterns;
+	QList<QRegularExpression> lDirectoryExclusionPatterns;
 	C3CompletionStore * pCompletionStore;
 	QHash<QString,int> hValidExtensions;
 	int iDepth;
@@ -64,9 +64,9 @@ C3WorkspaceFileScanWorker::C3WorkspaceFileScanWorker(
 		{
 			s.replace(cSlash,QString());
 			s.replace(cBSlash,QString());
-			_p->lDirectoryExclusionPatterns.append(QRegExp(s,Qt::CaseSensitive,QRegExp::Wildcard));
+			_p->lDirectoryExclusionPatterns.append(QRegularExpression::fromWildcard(s,Qt::CaseSensitive,QRegularExpression::NonPathWildcardConversion));
 		} else {
-			_p->lFileExclusionPatterns.append(QRegExp(s,Qt::CaseSensitive,QRegExp::Wildcard));
+			_p->lFileExclusionPatterns.append(QRegularExpression::fromWildcard(s,Qt::CaseSensitive,QRegularExpression::NonPathWildcardConversion));
 		}
 	}
 	_p->pCompletionStore = NULL;
@@ -127,9 +127,9 @@ void C3WorkspaceFileScanWorker::scanPathInternal(const QString &szPath)
 			{
 				bool bSkip = false;
 			
-				foreach(QRegExp re,_p->lDirectoryExclusionPatterns)
+				foreach(const QRegularExpression &re,_p->lDirectoryExclusionPatterns)
 				{
-					if(re.exactMatch(fi.fileName()))
+					if(re.match(fi.fileName()).hasMatch())
 					{
 						bSkip = true;
 						break;
@@ -158,9 +158,9 @@ void C3WorkspaceFileScanWorker::scanPathInternal(const QString &szPath)
 		{
 			bool bSkip = false;
 		
-			foreach(QRegExp re,_p->lFileExclusionPatterns)
+			foreach(const QRegularExpression &re,_p->lFileExclusionPatterns)
 			{
-				if(re.exactMatch(fi.fileName()))
+				if(re.match(fi.fileName()).hasMatch())
 				{
 					bSkip = true;
 					break;

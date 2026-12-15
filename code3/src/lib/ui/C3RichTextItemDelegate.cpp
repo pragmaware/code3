@@ -37,7 +37,7 @@ C3RichTextItemDelegate::~C3RichTextItemDelegate()
 
 void C3RichTextItemDelegate::paint(QPainter* painter,const QStyleOptionViewItem & option,const QModelIndex &index) const
 {
-	QStyleOptionViewItemV4 optionV4 = option;
+	QStyleOptionViewItem optionV4 = option;
 	initStyleOption(&optionV4, index);
 
 	QStyle *style = optionV4.widget? optionV4.widget->style() : QApplication::style();
@@ -51,7 +51,7 @@ void C3RichTextItemDelegate::paint(QPainter* painter,const QStyleOptionViewItem 
 
 	// Force a color that doesn't crash with styled items, close to the background
 	optionV4.palette.setColor(QPalette::Highlight,QColor(50,0,0));
-	//optionV4.palette.setColor(QPalette::Background,QColor(80,0,0));
+	//optionV4.palette.setColor(QPalette::Window,QColor(80,0,0));
 	//optionV4.palette.setColor(QPalette::Base,QColor(80,0,0));
 
 	style->drawControl(QStyle::CE_ItemViewItem, &optionV4, painter);
@@ -78,7 +78,7 @@ void C3RichTextItemDelegate::paint(QPainter* painter,const QStyleOptionViewItem 
 
 QSize C3RichTextItemDelegate::sizeHint(const QStyleOptionViewItem & option,const QModelIndex & index) const
 {
-	QStyleOptionViewItemV4 optionV4 = option;
+	QStyleOptionViewItem optionV4 = option;
 	initStyleOption(&optionV4, index);
 
 	QTextDocument doc;

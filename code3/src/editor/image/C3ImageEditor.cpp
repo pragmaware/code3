@@ -55,7 +55,7 @@ C3ImageEditor::C3ImageEditor(C3EditorFactory * pFactory,QWidget * pParent)
 	
 	_p->pLayout->addWidget(_p->pView,1,0);
 	
-	_p->pLayout->setMargin(0);
+	_p->pLayout->setContentsMargins(0,0,0,0);
 	_p->pLayout->setSpacing(0);
 	_p->pLayout->setRowStretch(1,100);
 }

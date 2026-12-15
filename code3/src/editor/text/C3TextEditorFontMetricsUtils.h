@@ -44,7 +44,7 @@ namespace C3TextEditorFontMetricsUtils
 			const QString &szText
 		)
 	{
-		return pFontMetrics->width(szText);
+		return pFontMetrics->horizontalAdvance(szText);
 	}
 	
 	// Call this to compute the width of a block of consecutive tabs.

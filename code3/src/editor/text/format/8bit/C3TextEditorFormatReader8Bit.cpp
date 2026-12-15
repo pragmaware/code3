@@ -18,9 +18,9 @@
 #include "C3TextEditorFormatReader8Bit.h"
 #include "C3TextEditorLine.h"
 
-#include <QTextCodec>
+#include <QStringDecoder>
 #include <QFile>
-#include <QLinkedList>
+#include <QList>
 
 #include <string.h> // memcpy
 
@@ -31,26 +31,25 @@ class C3TextEditorFormatReader8BitPrivate
 {
 public:
 	bool bByteOrderMark;
-	QTextCodec * pTextCodec;
-	QTextCodec::ConverterState oConverterState;
+	QStringDecoder oDecoder;
 	
 	qint64 iDataInBuffer;
 	unsigned char buffer[BUFFER_SIZE];
 
 	bool bLastLineHadNewline;
 	qint64 iLineCost;
-	QLinkedList<C3TextEditorLine *> lLines;
+	QList<C3TextEditorLine *> lLines;
 };
 
 #define _p m_pC3TEFRB
 
-C3TextEditorFormatReader8Bit::C3TextEditorFormatReader8Bit(QTextCodec * pCodec,bool bByteOrderMark)
+C3TextEditorFormatReader8Bit::C3TextEditorFormatReader8Bit(const QString &szTextCodecName,bool bByteOrderMark)
 	: C3TextEditorFormatReader()
 {
-	Q_ASSERT(pCodec);
-
 	_p = new C3TextEditorFormatReader8BitPrivate();
-	_p->pTextCodec = pCodec;
+	_p->oDecoder = QStringDecoder(szTextCodecName);
+	Q_ASSERT(_p->oDecoder.isValid());
+
 	_p->bByteOrderMark = bByteOrderMark;
 }
 
@@ -157,7 +156,7 @@ void C3TextEditorFormatReader8Bit::processData(bool bForceEmitLastLine,bool bIsL
 		{
 			// newline!
 			C3TextEditorLine * l = new C3TextEditorLine();
-			l->szText = _p->pTextCodec->toUnicode((char *)b,p-b,&(_p->oConverterState));
+			l->szText = _p->oDecoder.decode(QByteArrayView((const char *)b,p-b));
 			_p->lLines.append(l);
 			_p->bLastLineHadNewline = true;
 			p++;
@@ -172,7 +171,7 @@ void C3TextEditorFormatReader8Bit::processData(bool bForceEmitLastLine,bool bIsL
 		if(bForceEmitLastLine)
 		{
 			C3TextEditorLine * l = new C3TextEditorLine();
-			l->szText = _p->pTextCodec->toUnicode((char *)b,e-b,&(_p->oConverterState));
+			l->szText = _p->oDecoder.decode(QByteArrayView((const char *)b,e-b));
 			_p->lLines.append(l);
 			_p->bLastLineHadNewline = false;
 			_p->iLineCost += _p->iDataInBuffer;

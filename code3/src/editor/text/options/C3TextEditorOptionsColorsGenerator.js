@@ -637,7 +637,7 @@ var optionsWidgetCpp = "" +
 "	C3OptionEditorScrollArea * pArea = addScrollArea();\n" +
 "\n" +
 "	C3OptionsWidget * w = pArea->childOptionsWidget();\n" +
-"	w->gridLayout()->setMargin(10);\n" +
+"	w->gridLayout()->setContentsMargins(10,10,10,10);\n" +
 "\n" +
 "	C3OptionEditorColor * ed;\n" +
 "\n" +

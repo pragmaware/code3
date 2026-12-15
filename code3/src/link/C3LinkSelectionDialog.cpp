@@ -69,7 +69,7 @@ C3LinkSelectionDialog::C3LinkSelectionDialog(
 	QObject::connect(_p->pOKButton,SIGNAL(clicked()),this,SLOT(slotOKClicked()));
 	_p->pLayout->addWidget(_p->pOKButton,1,2);
 
-	_p->pLayout->setMargin(10);
+	_p->pLayout->setContentsMargins(10,10,10,10);
 	_p->pLayout->setSpacing(6);
 
 	_p->pLayout->setColumnStretch(0,1000);

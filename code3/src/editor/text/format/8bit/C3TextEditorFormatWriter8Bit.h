@@ -24,7 +24,6 @@
 
 class C3TextEditorFormatWriter8BitPrivate;
 
-class QTextCodec;
 
 ///
 /// \class C3TextEditorFormatWriter8Bit
@@ -39,7 +38,7 @@ public:
 	///
 	/// Creates an instance of C3TextEditorFormatWriter8Bit
 	///
-	C3TextEditorFormatWriter8Bit(QTextCodec * pCodec,bool bByteOrderMark);
+	C3TextEditorFormatWriter8Bit(const QString &szTextCodecName,bool bByteOrderMark);
 
 	///
 	/// Destroys the instance of C3TextEditorFormatWriter8Bit

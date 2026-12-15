@@ -40,7 +40,7 @@ C3TextEditorOptionsWidgetFonts::C3TextEditorOptionsWidgetFonts(const QString &sz
 	C3OptionEditorScrollArea * pArea = addScrollArea();
 
 	C3OptionsWidget * w = pArea->childOptionsWidget();
-	w->gridLayout()->setMargin(10);
+	w->gridLayout()->setContentsMargins(10,10,10,10);
 
 	w->addFontEditor(__tr("Font"),&(pOptions->oTextFont));
 	w->addIntegerEditor(__tr("Tab Size"),&(pOptions->iTabStopSize));

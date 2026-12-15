@@ -24,7 +24,7 @@
 #include "C3TextEditorCompletion.h"
 #include "C3TextEditorSymbolInfo.h"
 
-#include <QLinkedList>
+#include <QList>
 #include <QStringList>
 
 #include <functional>
@@ -81,7 +81,7 @@ protected:
 
 	// Called by C3TextEditorFormatReader upon exit (slave thread!)
 	void readerTerminated(C3TextEditorFormatReader * pReader,const QString &szError,bool bContentWasAltered,const QString &szAlterationReason);
-	void readerAppendLines(C3TextEditorFormatReader * pReader,QLinkedList<C3TextEditorLine *> &lLines);
+	void readerAppendLines(C3TextEditorFormatReader * pReader,QList<C3TextEditorLine *> &lLines);
 
 signals:
 	// internal signal connected to readerSlotWakeUp(), inter-thread communication

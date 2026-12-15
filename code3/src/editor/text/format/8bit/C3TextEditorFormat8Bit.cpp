@@ -20,7 +20,7 @@
 #include "C3TextEditorFormatReader8Bit.h"
 #include "C3TextEditorFormatWriter8Bit.h"
 
-#include <QTextCodec>
+#include <QStringDecoder>
 
 #define _p m_pTEF8P
 
@@ -29,7 +29,6 @@ class C3TextEditorFormat8BitPrivate
 public:
 	QString szTextCodecName;
 	bool bByteOrderMark;
-	QTextCodec * pTextCodec;
 };
 
 
@@ -40,8 +39,7 @@ C3TextEditorFormat8Bit::C3TextEditorFormat8Bit(const QString &szId,const QString
 	
 	_p->bByteOrderMark = bByteOrderMark;
 	_p->szTextCodecName = szTextCodecName;
-	_p->pTextCodec = QTextCodec::codecForName(szTextCodecName.toUtf8());
-	if(!_p->pTextCodec)
+	if(!QStringDecoder(szTextCodecName).isValid())
 		qDebug("ERROR: Could not find codec for name %s",szTextCodecName.toUtf8().data());
 }
 
@@ -52,10 +50,10 @@ C3TextEditorFormat8Bit::~C3TextEditorFormat8Bit()
 
 C3TextEditorFormatReader * C3TextEditorFormat8Bit::createReader()
 {
-	return new C3TextEditorFormatReader8Bit(_p->pTextCodec,_p->bByteOrderMark);
+	return new C3TextEditorFormatReader8Bit(_p->szTextCodecName,_p->bByteOrderMark);
 }
 
 C3TextEditorFormatWriter * C3TextEditorFormat8Bit::createWriter()
 {
-	return new C3TextEditorFormatWriter8Bit(_p->pTextCodec,_p->bByteOrderMark);
+	return new C3TextEditorFormatWriter8Bit(_p->szTextCodecName,_p->bByteOrderMark);
 }

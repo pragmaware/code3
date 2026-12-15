@@ -19,7 +19,7 @@
 
 #include <QString>
 #include <QList>
-#include <QLinkedList>
+#include <QList>
 #include <QMutex>
 #include <QHash>
 #include <QVariant>
@@ -82,7 +82,7 @@ public:
 	// It is more "reading process is not running" and it is valid on the UI thread.
 	bool bReadingFinished;
 	// lines received from the reader
-	QLinkedList<C3TextEditorLine *> lReaderLines;
+	QList<C3TextEditorLine *> lReaderLines;
 
 	bool bIgnoreScrollBarChanges;
 	
@@ -126,7 +126,7 @@ public:
 	// It's always invalidated in endVisualStateChange() unless a special flag is passed (in cursorUp() and cursorDown())
 	qreal fCursorUpDownX;
 
-	QLinkedList<C3TextEditorUndo *> lUndoStack;
+	QList<C3TextEditorUndo *> lUndoStack;
 	C3TextEditorUndo * pMultiUndo;
 
 	QTimer * pMouseScrollTimer;

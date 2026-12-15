@@ -137,7 +137,7 @@ C3ExternalCommandRun * C3ExternalCommandManager::createRun(const C3ExternalComma
 	pRun->oChannel.szTitle = pCommand->name();
 	pRun->oChannel.bCanBeTerminated = true;
 
-	QObject::connect(&(pRun->oProcess),SIGNAL(error(QProcess::ProcessError)),this,SLOT(slotProcessError(QProcess::ProcessError)));
+	QObject::connect(&(pRun->oProcess),SIGNAL(errorOccurred(QProcess::ProcessError)),this,SLOT(slotProcessError(QProcess::ProcessError)));
 	QObject::connect(&(pRun->oProcess),SIGNAL(finished(int,QProcess::ExitStatus)),this,SLOT(slotProcessFinished(int,QProcess::ExitStatus)));
 	QObject::connect(&(pRun->oProcess),SIGNAL(readyReadStandardError()),this,SLOT(slotProcessReadyReadStandardError()));
 	QObject::connect(&(pRun->oProcess),SIGNAL(readyReadStandardOutput()),this,SLOT(slotProcessReadyReadStandardOutput()));

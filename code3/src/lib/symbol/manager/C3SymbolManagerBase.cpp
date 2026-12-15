@@ -18,14 +18,14 @@
 #include "C3SymbolManagerBase.h"
 
 #include <QMutex>
-#include <QLinkedList>
+#include <QList>
 #include <QWaitCondition>
 
 class C3SymbolManagerBasePrivate
 {
 public:
 	bool bTerminationRequested;
-	QLinkedList<C3SymbolManagerRequest *> lRequestQueue;
+	QList<C3SymbolManagerRequest *> lRequestQueue;
 	QMutex oRequestQueueMutex;
 	QList<C3SymbolManagerRequest *> lTerminatedRequests;
 	QMutex oTerminatedRequestListMutex;

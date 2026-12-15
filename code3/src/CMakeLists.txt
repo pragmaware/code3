@@ -257,34 +257,17 @@ SET(
 	)
 
 
-find_package(Qt5Widgets)
-if(Qt5Widgets_FOUND)
-	set(CMAKE_STATUS_QT_VERSION "${Qt5Widgets_VERSION_STRING}")
-	set(qt5_c3_modules)
-else()
-	message(FATAL_ERROR "No Qt5 found!")
-endif()
-
-find_package(Qt5Xml)
-if(Qt5Xml_FOUND)
-	set(CMAKE_STATUS_QT_VERSION "${Qt5Xml_VERSION_STRING}")
-	set(qt5_c3_modules)
-else()
-	message(FATAL_ERROR "No Qt5 found!")
-endif()
+find_package(Qt6 6.7 REQUIRED COMPONENTS Widgets Xml)
+set(CMAKE_STATUS_QT_VERSION "${Qt6_VERSION}")
 
 set(CMAKE_AUTOMOC TRUE)
 set(CMAKE_AUTORCC TRUE)
 
 add_executable(code3 ${c3_SRCS})
 
-set_property(TARGET code3 PROPERTY CXX_STANDARD 11)
+set_property(TARGET code3 PROPERTY CXX_STANDARD 17)
 
-include_directories(${Qt5Widgets_INCLUDES})
-add_definitions(${Qt5Widgets_DEFINITIONS})
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS} ${Qt5Xml_EXECUTABLE_COMPILE_FLAGS}")
-
-target_link_libraries(code3 ${Qt5Widgets_LIBRARIES} ${Qt5Xml_LIBRARIES})
+target_link_libraries(code3 Qt6::Widgets Qt6::Xml)
 
 #IF( CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64" )
 #  SET_TARGET_PROPERTIES(code3 PROPERTIES COMPILE_FLAGS "-fPIC")

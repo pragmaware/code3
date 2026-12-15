@@ -112,7 +112,7 @@ C3OptionsWidgetContainer::C3OptionsWidgetContainer(QWidget * pParent,unsigned in
 
 	_p->pLayout->addWidget(_p->pStackedWidget,0,1,iRowCount,1);
 
-	_p->pLayout->setMargin(0);
+	_p->pLayout->setContentsMargins(0,0,0,0);
 	_p->pLayout->setSpacing(4);
 
 	if(!(_p->uFlags & HideLeftTreeWidget))

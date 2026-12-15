@@ -39,7 +39,7 @@
 #include <QDir>
 #include <QFile>
 #include <QMessageBox>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QShowEvent>
 
 class C3NewCPPClassDialogPrivate
@@ -298,7 +298,7 @@ void C3NewCPPClassDialog::slotClassNameEdited()
 	if(idx >= 0)
 		szClass = szClass.left(idx);
 
-	szClass.replace(QRegExp("[^A-Za-z0-9_]"),"_");
+	szClass.replace(QRegularExpression("[^A-Za-z0-9_]"),"_");
 
 	if(szClass.isEmpty())
 	{

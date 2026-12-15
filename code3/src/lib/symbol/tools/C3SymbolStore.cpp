@@ -448,7 +448,7 @@ void C3SymbolStore::buildSymbolsByLanguageForSymbolList(C3SymbolList &lSymbolLis
 
 		if(!aScopes[i])
 		{
-			qDebug("WARNING: There are no scopes at level %d: %d symbols will remain floating",i,aSymbols[i]->count());
+			qDebug("WARNING: There are no scopes at level %d: %d symbols will remain floating",i,(int)aSymbols[i]->count());
 			delete aSymbols[i];
 			continue;
 		}

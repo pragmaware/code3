@@ -31,7 +31,7 @@
 #include "C3Symbol.h"
 
 #include <QLineEdit>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QPushButton>
 #include <QLabel>
 
@@ -93,8 +93,8 @@ C3TextEditorModeCPPMemberFunctionGeneratorDialog::C3TextEditorModeCPPMemberFunct
 	_p->pFunctionName = _p->pGeneral->addStringEditor(__tr("Function Name"),&(_p->oSettings.szFunctionName));
 
 	QString szText = pEditor->getSelectionText();
-	QRegExp re(__ascii("[a-zA-Z_0-9]+"));
-	if(re.exactMatch(szText))
+	static QRegularExpression re(QRegularExpression::anchoredPattern(__ascii("[a-zA-Z_0-9]+")));
+	if(re.match(szText).hasMatch())
 		_p->pFunctionName->setCurrentValue(szText);
 
 	QObject::connect(_p->pFunctionName,SIGNAL(edited()),this,SLOT(slotFunctionNameEdited()));

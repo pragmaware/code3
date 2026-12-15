@@ -97,7 +97,7 @@ C3TextEditorCompletionWidget::C3TextEditorCompletionWidget(
 
 	_p->pInfoLabel = new QLabel(this);
 	_p->pInfoLabel->setWordWrap(false);
-	_p->pInfoLabel->setMargin(3);
+	_p->pInfoLabel->setContentsMargins(3,3,3,3);
 
 	_p->iLabelHeight = _p->pInfoLabel->sizeHint().height();
 
@@ -987,9 +987,8 @@ void C3TextEditorCompletionWidget::abortSnippetExtractorWorker()
 		_p->oSnippetExtractorWorkerMutex.lock();
 	} else {
 		// Abort succeeded. The worker will no longer call us back.
-#if QT_VERSION >= 0x50500
-		QThreadPool::globalInstance()->cancel(_p->pSnippetExtractorWorker);
-#endif
+		if(QThreadPool::globalInstance()->tryTake(_p->pSnippetExtractorWorker))
+			delete _p->pSnippetExtractorWorker;
 		_p->pSnippetExtractorWorker = NULL;
 	}
 

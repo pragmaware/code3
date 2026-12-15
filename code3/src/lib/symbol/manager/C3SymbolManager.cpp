@@ -167,9 +167,8 @@ void C3SymbolManager::abortAllCTagsWorkers()
 			_p->oCTagsWorkersMutex.lock();
 		} else {
 			// Abort succeeded. The worker will no longer call us back here.
-#if QT_VERSION >= 0x50500
-			QThreadPool::globalInstance()->cancel(pWorker);
-#endif
+			if(QThreadPool::globalInstance()->tryTake(pWorker))
+				delete pWorker;
 		}
 	}
 	_p->hCTagsWorkers.clear();
@@ -1681,7 +1680,7 @@ static inline void insert_completion(
 	}
 
 	QList<C3TextEditorCompletion *>::iterator end = pCompletions->end();
-	QList<C3TextEditorCompletion *>::iterator it = qLowerBound(pCompletions->begin(),end,pCompletion,C3TextEditorCompletion::keyLessThan);
+	QList<C3TextEditorCompletion *>::iterator it = std::lower_bound(pCompletions->begin(),end,pCompletion,C3TextEditorCompletion::keyLessThan);
 
 	if(it == end)
 	{
@@ -1731,7 +1730,7 @@ void C3SymbolManager::addKeywordCompletions(
 		return;
 	}
 
-	QStringList::const_iterator it = qLowerBound(lKeywords,szToComplete);
+	QStringList::const_iterator it = std::lower_bound(lKeywords.constBegin(),lKeywords.constEnd(),szToComplete);
 	QStringList::const_iterator end = lKeywords.end();
 
 	while(it != end)
@@ -1937,7 +1936,7 @@ void C3SymbolManager::storeLockedAddCompletions(
 		}
 
 		QList<C3TextEditorCompletion *>::iterator end = pCompletions->end();
-		QList<C3TextEditorCompletion *>::iterator it = qLowerBound(pCompletions->begin(),end,pCompletion,C3TextEditorCompletion::keyLessThan);
+		QList<C3TextEditorCompletion *>::iterator it = std::lower_bound(pCompletions->begin(),end,pCompletion,C3TextEditorCompletion::keyLessThan);
 
 		if(it == end)
 		{
@@ -2020,7 +2019,7 @@ void C3SymbolManager::storeLockedAddCompletions(
 		}
 
 		QList<C3TextEditorCompletion *>::iterator end = pCompletions->end();
-		QList<C3TextEditorCompletion *>::iterator it = qLowerBound(pCompletions->begin(),end,pCompletion,C3TextEditorCompletion::keyLessThan);
+		QList<C3TextEditorCompletion *>::iterator it = std::lower_bound(pCompletions->begin(),end,pCompletion,C3TextEditorCompletion::keyLessThan);
 
 		if(it == end)
 		{
