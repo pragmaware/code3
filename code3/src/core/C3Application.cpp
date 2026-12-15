@@ -18,6 +18,7 @@
 #include "C3Application.h"
 #include "C3MainWindow.h"
 #include "C3PixmapCache.h"
+#include "C3FileWatcher.h"
 
 #include "C3TextEditorFactory.h"
 #include "C3ImageEditorFactory.h"
@@ -40,6 +41,7 @@ class C3ApplicationPrivate
 public:
 	C3MainWindow * pMainWindow;
 	C3PixmapCache * pPixmapCache;
+	C3FileWatcher * pFileWatcher;
 	C3ExternalToolManager * pExternalToolManager;
 	QList<C3EditorFactory *> lFactories;
 };
@@ -58,6 +60,7 @@ C3Application::C3Application(int & argc,char ** argv)
 	_p = new C3ApplicationPrivate();
 	_p->pMainWindow = NULL;
 	_p->pPixmapCache = new C3PixmapCache();
+	_p->pFileWatcher = new C3FileWatcher();
 	_p->pExternalToolManager = new C3ExternalToolManager();
 	
 	_p->lFactories.append(new C3TextEditorFactory());
@@ -72,6 +75,7 @@ C3Application::~C3Application()
 	_p->lFactories.clear();
 	delete _p->pMainWindow;
 	delete _p->pPixmapCache;
+	delete _p->pFileWatcher;
 	delete _p->pExternalToolManager;
 	delete _p;
 	m_pInstance = NULL;

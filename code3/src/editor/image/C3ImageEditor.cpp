@@ -110,6 +110,19 @@ bool C3ImageEditor::saveInternal(
 	return false;
 }
 
+bool C3ImageEditor::canReloadFromDisk()
+{
+	return !path().isEmpty();
+}
+
+bool C3ImageEditor::reloadFromDisk()
+{
+	C3Link oLink(path());
+	oLink.insert(__utf8("name"),title());
+
+	return open(oLink);
+}
+
 bool C3ImageEditor::open(const C3Link &oLink)
 {
 	if(!_p->pView->open(oLink))

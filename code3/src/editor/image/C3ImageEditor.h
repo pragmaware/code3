@@ -66,6 +66,9 @@ public:
 			QString &szError
 		);
 
+	virtual bool canReloadFromDisk();
+	virtual bool reloadFromDisk();
+
 	virtual bool saveState(QJsonObject &oObject);
 
 	virtual const QString & privateInfoText1() const;

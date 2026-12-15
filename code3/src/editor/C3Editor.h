@@ -79,6 +79,19 @@ public:
 	bool modified() const;
 
 	bool readOnly() const;
+
+	// True if the file was changed on disk by someone else and the change was not (yet) loaded.
+	bool modifiedOnDisk() const;
+
+	// The path registered in C3FileWatcher (normalized).
+	const QString & watchedPath() const;
+
+	// Called by C3Workspace when C3FileWatcher reports a change of watchedPath().
+	// Reloads the file if there are no unsaved changes.
+	void fileModifiedOnDisk();
+
+	// Discards the contents and reloads the file from disk.
+	bool reload();
 	
 	qint64 lastShowEventTime() const;
 	
@@ -133,6 +146,12 @@ public:
 	
 protected:
 
+	// Reimplement to support reloading the file from disk.
+	virtual bool canReloadFromDisk();
+
+	// Reimplement to reload the file from disk. Return false on failure.
+	virtual bool reloadFromDisk();
+
 	// This is called by the C3Workspace *AFTER* its internal signal propertiesChanged()
 	// has been emitted and *AFTER* C3MainWindow has emitted its workspacePropertiesChanged().
 	virtual void workspacePropertiesChanged();
@@ -158,6 +177,7 @@ signals:
 	void readOnlyStateChanged(C3Editor * pEditor);
 	void privateInfoText1Changed(C3Editor * pEditor);
 	void privateInfoText2Changed(C3Editor * pEditor);
+	void modifiedOnDiskStateChanged(C3Editor * pEditor);
 
 protected:
 
@@ -166,6 +186,17 @@ protected:
 	void setPath(const QString &szPath);
 	void setReadOnly(bool bReadOnly);
 	void showEvent(QShowEvent * e);
+
+private:
+
+	void setModifiedOnDisk(bool bModifiedOnDisk);
+
+	void maybeAutoReload();
+
+	// Returns false if the user chose not to overwrite the file.
+	bool confirmOverwriteOfModifiedOnDiskFile();
+
+	bool saveInternalWatched(const QString &szPath,C3EditorFormat * pFormat,QString &szError);
 
 }; // class C3Editor
 

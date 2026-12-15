@@ -76,6 +76,22 @@ public:
 		m_szTitle = pEditor->title();
 		m_pEditor = pEditor;
 		QString szText = pEditor->modified() ? __utf8("* %1").arg(m_szTitle) : m_szTitle;
+
+		if(pEditor->modifiedOnDisk())
+		{
+			szText = __utf8("! %1").arg(szText);
+			setForeground(0,QColor(255,160,0));
+			setToolTip(
+					0,
+					pEditor->modified() ?
+						__tr("Modified on disk and in the editor: you will be asked what to do when saving") :
+						__tr("Modified on disk")
+				);
+		} else {
+			setData(0,Qt::ForegroundRole,QVariant());
+			setToolTip(0,QString());
+		}
+
 		setText(0,szText);
 	}
 	

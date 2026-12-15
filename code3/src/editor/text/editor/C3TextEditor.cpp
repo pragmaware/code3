@@ -98,6 +98,7 @@ C3TextEditor::C3TextEditor(C3EditorFactory * pFactory,QWidget * pParent)
 
 	_p->pFormat = NULL;
 	_p->pReader = NULL;
+	_p->iReloadTopLine = -1;
 
 	_p->pFontMetrics = NULL;
 	
@@ -577,6 +578,30 @@ bool C3TextEditor::saveInternal(
 	return true;
 }
 
+bool C3TextEditor::canReloadFromDisk()
+{
+	return !path().isEmpty();
+}
+
+bool C3TextEditor::reloadFromDisk()
+{
+	C3Link oLink;
+
+	if(!createLink(oLink))
+		return false;
+
+	oLink.insert(__utf8("name"),title());
+
+	int iTopLine = _p->iTopLine;
+
+	if(!open(oLink))
+		return false;
+
+	_p->iReloadTopLine = iTopLine;
+
+	return true;
+}
+
 bool C3TextEditor::newFile()
 {
 	C3EditorFormat * pFormat = factory()->format(__utf8("utf8"));
@@ -794,6 +819,7 @@ bool C3TextEditor::open(const C3Link &oLink)
 	_p->bContentWasAlteredDuringRead = false;
 	_p->szReadAlterationReason = QString();
 	_p->bReadingFinished = false;
+	_p->iReloadTopLine = -1;
 	_p->oLink = oLink;
 
 	_p->iTopLine = 0;
@@ -825,7 +851,7 @@ bool C3TextEditor::open(const C3Link &oLink)
 		delete _p->pMode;
 		_p->pMode = pMode;
 		_p->szModeNameText = QString();
-	} else {
+	} else if(_p->pMode->id() != szModeId) {
 		QString szBestModeId = guessBestMode(oData);
 	
 		if(_p->pMode->id() != szBestModeId)

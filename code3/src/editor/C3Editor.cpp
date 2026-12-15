@@ -21,6 +21,7 @@
 #include "C3MainWindow.h"
 #include "C3DockWorkspaceBrowser.h"
 #include "C3Workspace.h"
+#include "C3FileWatcher.h"
 
 #include <QMessageBox>
 #include <QDateTime>
@@ -28,6 +29,9 @@
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QShowEvent>
+#include <QFileInfo>
+#include <QPushButton>
+#include <QTimer>
 
 class C3EditorPrivate
 {
@@ -38,6 +42,8 @@ public:
 	int iId;
 	bool bModified;
 	bool bReadOnly;
+	bool bModifiedOnDisk;
+	QString szWatchedPath;
 	C3DockWorkspaceBrowserEditorItem * pWorkspaceBrowserItem;
 	qint64 iLastShowEventTime;
 };
@@ -56,12 +62,16 @@ C3Editor::C3Editor(C3EditorFactory * pFactory,QWidget * pParent,const QString &s
 	_p->szTitle = __utf8("<no title assigned>");
 	_p->bModified = false;
 	_p->bReadOnly = false;
+	_p->bModifiedOnDisk = false;
 	_p->pWorkspaceBrowserItem = NULL;
 	_p->iLastShowEventTime = 0;
 }
 
 C3Editor::~C3Editor()
 {
+	if(!_p->szWatchedPath.isEmpty())
+		C3FileWatcher::instance()->removePath(_p->szWatchedPath);
+
 	delete _p;
 }
 
@@ -180,7 +190,156 @@ void C3Editor::setPath(const QString &szPath)
 	
 	_p->szPath = szPath;
 
+	if(!_p->szWatchedPath.isEmpty())
+		C3FileWatcher::instance()->removePath(_p->szWatchedPath);
+
+	_p->szWatchedPath = szPath.isEmpty() ? QString() : C3FileWatcher::normalizePath(szPath);
+
+	if(!_p->szWatchedPath.isEmpty())
+		C3FileWatcher::instance()->addPath(_p->szWatchedPath);
+
+	setModifiedOnDisk(false);
+
 	emit pathChanged(this);
+}
+
+const QString & C3Editor::watchedPath() const
+{
+	return _p->szWatchedPath;
+}
+
+bool C3Editor::modifiedOnDisk() const
+{
+	return _p->bModifiedOnDisk;
+}
+
+void C3Editor::setModifiedOnDisk(bool bModifiedOnDisk)
+{
+	if(_p->bModifiedOnDisk == bModifiedOnDisk)
+		return;
+
+	_p->bModifiedOnDisk = bModifiedOnDisk;
+
+	emit modifiedOnDiskStateChanged(this);
+}
+
+bool C3Editor::canReloadFromDisk()
+{
+	return false;
+}
+
+bool C3Editor::reloadFromDisk()
+{
+	return false;
+}
+
+void C3Editor::fileModifiedOnDisk()
+{
+	setModifiedOnDisk(true);
+	maybeAutoReload();
+}
+
+void C3Editor::maybeAutoReload()
+{
+	if(!_p->bModifiedOnDisk)
+		return;
+
+	if(modified())
+		return; // the user must decide (upon save)
+
+	if(path().isEmpty() || !canReloadFromDisk())
+		return;
+
+	// deleted: keep the contents, reload if it comes back
+	if(!QFileInfo::exists(path()))
+		return;
+
+	if(reload())
+		info(__tr("The file %1 was modified on disk and has been reloaded").arg(path()));
+}
+
+bool C3Editor::reload()
+{
+	if(path().isEmpty() || !canReloadFromDisk())
+		return false;
+
+	// Before reading, so changes made while reading are detected
+	C3FileWatcher::instance()->updateKnownState(path());
+
+	setModifiedOnDisk(false);
+
+	if(reloadFromDisk())
+		return true;
+
+	setModifiedOnDisk(true);
+	return false;
+}
+
+bool C3Editor::saveInternalWatched(const QString &szPath,C3EditorFormat * pFormat,QString &szError)
+{
+	QString szKey = C3FileWatcher::instance()->beginOwnWrite(szPath);
+
+	bool bRet = saveInternal(szPath,pFormat,szError);
+
+	C3FileWatcher::instance()->endOwnWrite(szKey);
+
+	if(!bRet)
+		return false;
+
+	C3FileWatcher::instance()->updateKnownState(path());
+
+	setModifiedOnDisk(false);
+
+	return true;
+}
+
+bool C3Editor::confirmOverwriteOfModifiedOnDiskFile()
+{
+	if(path().isEmpty())
+		return true;
+
+	if((!_p->bModifiedOnDisk) && (!C3FileWatcher::instance()->isModifiedOnDisk(path())))
+		return true;
+
+	setModifiedOnDisk(true);
+
+	bool bExists = QFileInfo::exists(path());
+
+	QMessageBox oBox(this);
+	oBox.setIcon(QMessageBox::Warning);
+	oBox.setWindowTitle(__tr("File Modified on Disk"));
+
+	if(bExists)
+		oBox.setText(__tr("The file '%1' has been modified on disk by another program.").arg(path()));
+	else
+		oBox.setText(__tr("The file '%1' has been deleted from disk by another program.").arg(path()));
+
+	oBox.setInformativeText(
+			bExists ?
+				__tr("Overwrite it with your changes, or reload it from disk and lose your changes?") :
+				__tr("Save it anyway?")
+		);
+
+	QPushButton * pOverwrite = oBox.addButton(bExists ? __tr("Overwrite") : __tr("Save"),QMessageBox::DestructiveRole);
+	QPushButton * pReload = NULL;
+	if(bExists && canReloadFromDisk())
+		pReload = oBox.addButton(__tr("Reload from Disk"),QMessageBox::ResetRole);
+	QPushButton * pCancel = oBox.addButton(__tr("Cancel Saving"),QMessageBox::RejectRole);
+
+	oBox.setDefaultButton(pCancel);
+	oBox.setEscapeButton(pCancel);
+
+	oBox.exec();
+
+	QAbstractButton * pClicked = oBox.clickedButton();
+
+	if(pClicked == pOverwrite)
+		return true;
+
+	if(pReload && (pClicked == pReload))
+		reload();
+
+	return false;
 }
 
 bool C3Editor::modified() const
@@ -193,6 +352,11 @@ void C3Editor::setModified(bool bModified)
 	if(_p->bModified == bModified)
 		return;
 	_p->bModified = bModified;
+
+	// Changes were discarded (e.g. undone) while the file was modified on disk.
+	// Deferred so a save in progress can clear the modified-on-disk state first.
+	if((!bModified) && _p->bModifiedOnDisk)
+		QTimer::singleShot(0,this,[this](){ maybeAutoReload(); });
 
 	if(_p->bReadOnly && _p->bModified)
 	{
@@ -266,9 +430,12 @@ bool C3Editor::save()
 	if(path().isEmpty())
 		return saveAs();
 
+	if(!confirmOverwriteOfModifiedOnDiskFile())
+		return false;
+
 	QString szError;
 
-	if(saveInternal(path(),NULL,szError))
+	if(saveInternalWatched(path(),NULL,szError))
 		return true;
 
 	QMessageBox::StandardButton eButton = QMessageBox::critical(
@@ -379,7 +546,7 @@ bool C3Editor::saveAs()
 
 		QString szError;
 
-		if(saveInternal(szPath,pSelectedFormat,szError))
+		if(saveInternalWatched(szPath,pSelectedFormat,szError))
 			break;
 
 		eButton = QMessageBox::critical(

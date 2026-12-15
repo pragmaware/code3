@@ -304,6 +304,9 @@ protected slots:
 	void slotEditorTitleChanged(C3Editor * pEditor);
 	void slotEditorReadOnlyStateChanged(C3Editor * pEditor);
 	void slotEditorPathChanged(C3Editor * pEditor);
+	void slotEditorModifiedOnDiskStateChanged(C3Editor * pEditor);
+
+	void slotFileModifiedOnDisk(const QString &szPath);
 
 }; // class C3Workspace
 

@@ -31,6 +31,7 @@
 #include "C3FileUtils.h"
 #include "C3StringUtils.h"
 #include "C3TextEditor.h"
+#include "C3FileWatcher.h"
 
 #include "C3Workspace_private.h"
 
@@ -76,6 +77,9 @@ C3Workspace::C3Workspace()
 
 	// This is an inter-thread signal-slot connection!
 	QObject::connect(this,SIGNAL(signalOpenFileWorkerTerminated(const QVariant &)),this,SLOT(slotOpenFileWorkerTerminated(const QVariant &)));
+
+	// This is an inter-thread signal-slot connection too
+	QObject::connect(C3FileWatcher::instance(),SIGNAL(fileModifiedOnDisk(const QString &)),this,SLOT(slotFileModifiedOnDisk(const QString &)));
 }
 
 C3Workspace::~C3Workspace()
@@ -1013,6 +1017,26 @@ void C3Workspace::slotEditorPathChanged(C3Editor * pEditor)
 	C3MainWindow::instance()->editorPathChanged(pEditor);
 }
 
+void C3Workspace::slotEditorModifiedOnDiskStateChanged(C3Editor * pEditor)
+{
+	C3MainWindow::instance()->editorModifiedOnDiskStateChanged(pEditor);
+}
+
+void C3Workspace::slotFileModifiedOnDisk(const QString &szPath)
+{
+	// Collect first: reloading may alter the editor set
+	QList<C3Editor *> lEditors;
+
+	foreach(C3Editor * e,_p->hEditors)
+	{
+		if(e->watchedPath() == szPath)
+			lEditors.append(e);
+	}
+
+	foreach(C3Editor * e,lEditors)
+		e->fileModifiedOnDisk();
+}
+
 bool C3Workspace::closeEditor(C3Editor * pEditor,bool bCanAbort)
 {
 	Q_ASSERT(pEditor);
@@ -1079,6 +1103,7 @@ C3Editor * C3Workspace::newFile(const C3Link &oLink,bool bAddHistoryEntry)
 	QObject::connect(pEditor,SIGNAL(titleChanged(C3Editor *)),this,SLOT(slotEditorTitleChanged(C3Editor *)));
 	QObject::connect(pEditor,SIGNAL(readOnlyStateChanged(C3Editor *)),this,SLOT(slotEditorReadOnlyStateChanged(C3Editor *)));
 	QObject::connect(pEditor,SIGNAL(pathChanged(C3Editor *)),this,SLOT(slotEditorPathChanged(C3Editor *)));
+	QObject::connect(pEditor,SIGNAL(modifiedOnDiskStateChanged(C3Editor *)),this,SLOT(slotEditorModifiedOnDiskStateChanged(C3Editor *)));
 
 	_p->oEditorsMutex.lock();
 	_p->hEditors.insert(pEditor->id(),pEditor);

@@ -573,6 +573,14 @@ void C3MainWindow::editorPathChanged(C3Editor * pEditor)
 		updateFilePathLabel(pEditor);
 }
 
+void C3MainWindow::editorModifiedOnDiskStateChanged(C3Editor * pEditor)
+{
+	_p->pWorkspaceBrowser->editorModifiedStateChanged(pEditor);
+
+	if(pEditor == _p->pCurrentEditor)
+		updateFilePathLabel(pEditor);
+}
+
 void C3MainWindow::updatePrivateInfoText1Label(C3Editor * pEditor)
 {
 	if(pEditor)
@@ -611,6 +619,9 @@ void C3MainWindow::updateFilePathLabel(C3Editor * pEditor)
 		else
 			szText = pEditor->path();
 	}
+
+	if(pEditor->modifiedOnDisk())
+		szText = __tr("[modified on disk] %1").arg(szText);
 
 	_p->pFilePathLabel->setText(szText);
 }

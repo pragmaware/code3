@@ -418,6 +418,9 @@ private:
 			QString &szError
 		);
 
+	virtual bool canReloadFromDisk();
+	virtual bool reloadFromDisk();
+
 	void pushUndo(C3TextEditorUndo * pUndo);
 	C3TextEditorUndo * popUndo();
 	

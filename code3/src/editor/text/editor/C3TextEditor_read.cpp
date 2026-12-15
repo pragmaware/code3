@@ -125,6 +125,14 @@ void C3TextEditor::slotReaderWakeUp()
 		}
 
 		_p->bReadingFinished = true;
+
+		if(_p->iReloadTopLine >= 0)
+		{
+			// restore the view as it was before the reload (layout() clamps it)
+			_p->iTopLine = _p->iReloadTopLine;
+			_p->iReloadTopLine = -1;
+			bLinesAdded = true;
+		}
 	}
 
 	if(bLinesAdded)

@@ -210,6 +210,7 @@ void C3Workspace::slotOpenFileWorkerTerminated(const QVariant &vLink)
 	QObject::connect(pEditor,SIGNAL(titleChanged(C3Editor *)),this,SLOT(slotEditorTitleChanged(C3Editor *)));
 	QObject::connect(pEditor,SIGNAL(readOnlyStateChanged(C3Editor *)),this,SLOT(slotEditorReadOnlyStateChanged(C3Editor *)));
 	QObject::connect(pEditor,SIGNAL(pathChanged(C3Editor *)),this,SLOT(slotEditorPathChanged(C3Editor *)));
+	QObject::connect(pEditor,SIGNAL(modifiedOnDiskStateChanged(C3Editor *)),this,SLOT(slotEditorModifiedOnDiskStateChanged(C3Editor *)));
 
 	_p->oEditorsMutex.lock();
 	_p->hEditors.insert(pEditor->id(),pEditor);

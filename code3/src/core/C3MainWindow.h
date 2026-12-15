@@ -135,6 +135,7 @@ protected:
 	void editorModifiedStateChanged(C3Editor * pEditor);
 	void editorTitleChanged(C3Editor * pEditor);
 	void editorPathChanged(C3Editor * pEditor);
+	void editorModifiedOnDiskStateChanged(C3Editor * pEditor);
 	void editorReadOnlyStateChanged(C3Editor * pEditor);
 
 

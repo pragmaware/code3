@@ -81,6 +81,8 @@ public:
 	// The name and "direction" of the variable is a bit wrong.
 	// It is more "reading process is not running" and it is valid on the UI thread.
 	bool bReadingFinished;
+	// Top line to restore once a reload has finished (-1 if none)
+	int iReloadTopLine;
 	// lines received from the reader
 	QList<C3TextEditorLine *> lReaderLines;
 
