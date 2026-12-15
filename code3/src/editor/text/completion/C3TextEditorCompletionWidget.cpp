@@ -97,7 +97,7 @@ C3TextEditorCompletionWidget::C3TextEditorCompletionWidget(
 
 	_p->pInfoLabel = new QLabel(this);
 	_p->pInfoLabel->setWordWrap(false);
-	_p->pInfoLabel->setContentsMargins(3,3,3,3);
+	_p->pInfoLabel->setMargin(3);
 
 	_p->iLabelHeight = _p->pInfoLabel->sizeHint().height();
 

@@ -43,7 +43,7 @@ C3DockWidgetTitleBar::C3DockWidgetTitleBar(QWidget * pParent,const QString &szTi
 
 	_p->pLabel = new QLabel(this);
 	//_p->pLabel->setStyleSheet("margin: 0; padding: 0;");
-	//_p->pLabel->setContentsMargins(0,0,0,0);
+	//_p->pLabel->setMargin(0);
 	_p->pLabel->setText(szTitle);
 	_p->pLayout->addWidget(_p->pLabel,0,0);
 	
