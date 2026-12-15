@@ -266,6 +266,9 @@ private:
 	
 	void startSymbolManagerReset();
 
+	void computeDefaultWorkspaceSymbolPaths(QStringList &lShallow,QStringList &lRecursive);
+	void maybeRescanDefaultWorkspaceSymbols();
+
 	void abortFileScanWorker();
 	
 	void maybeStartFileScanWorker();

@@ -69,6 +69,10 @@ public:
 	QString szCachedPassword; // for external commands
 	
 	C3SymbolManagerRequestResetSymbolStore * pResetSymbolStoreRequest;
+
+	// Default workspace: the paths of the last symbol scan (shallow, then recursive)
+	QStringList lDefaultShallowSymbolPaths;
+	QStringList lDefaultRecursiveSymbolPaths;
 	
 	QElapsedTimer tAutoSaveTimer;
 	qint64 iTimeToNextAutoSave;

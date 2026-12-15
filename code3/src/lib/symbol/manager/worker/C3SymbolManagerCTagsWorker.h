@@ -71,6 +71,9 @@ public:
 
 	int id();
 
+	// Scanned recursively even with JobLimitRecursionDepthTo1
+	void setRecursivePaths(const QStringList &lPaths);
+
 	// Returns true if the abort operation succeeded.
 	// Returns false if the abort operation did not succeed
 	// because the worker is already inside it's termination

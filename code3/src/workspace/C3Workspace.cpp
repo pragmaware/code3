@@ -52,6 +52,7 @@
 #include <QStringList>
 #include <QStandardPaths>
 #include <QDir>
+#include <QSet>
 #include <QUuid>
 #include <QDateTime>
 
@@ -1015,6 +1016,8 @@ void C3Workspace::slotEditorReadOnlyStateChanged(C3Editor * pEditor)
 void C3Workspace::slotEditorPathChanged(C3Editor * pEditor)
 {
 	C3MainWindow::instance()->editorPathChanged(pEditor);
+
+	maybeRescanDefaultWorkspaceSymbols();
 }
 
 void C3Workspace::slotEditorModifiedOnDiskStateChanged(C3Editor * pEditor)
@@ -1108,6 +1111,8 @@ C3Editor * C3Workspace::newFile(const C3Link &oLink,bool bAddHistoryEntry)
 	_p->oEditorsMutex.lock();
 	_p->hEditors.insert(pEditor->id(),pEditor);
 	_p->oEditorsMutex.unlock();
+
+	maybeRescanDefaultWorkspaceSymbols();
 
 	C3MainWindow::instance()->addEditor(pEditor,true);
 
@@ -1204,25 +1209,159 @@ void C3Workspace::computeListOfModifiedTextEditors(QList<int> &lIds)
 }
 
 
+// The nearest directory with a solution file up to the git repository root, otherwise the repository root.
+// The solution wins because repositories may be huge while solutions describe what belongs together.
+static QString findProjectRootForDirectory(const QString &szDirectory)
+{
+	static QStringList lSolutionFilter(QString("*.sln"));
+
+	QString szHome = QDir::cleanPath(QDir::homePath());
+	QDir d(szDirectory);
+
+	for(;;)
+	{
+		QString szPath = QDir::cleanPath(d.absolutePath());
+
+		// never scan the whole home directory or filesystem
+		if((szPath == szHome) || d.isRoot())
+			return QString();
+
+		if(!d.entryList(lSolutionFilter,QDir::Files).isEmpty())
+			return szPath;
+
+		if(QFileInfo::exists(d.filePath(QString(".git"))))
+			return szPath;
+
+		if(!d.cdUp())
+			return QString();
+	}
+}
+
+// Only files that the symbol scanner understands make their project worth scanning
+static bool fileHasIndexableSymbols(const QString &szPath)
+{
+	static QSet<QString> hExtensions = {
+			"c", "h", "cpp", "cxx", "cc", "c++", "hpp", "hxx", "hh", "h++", "inl", "tcc", "cu", "cuh",
+			"cs", "java", "php", "js", "mjs", "dart", "py", "rs"
+		};
+
+	return hExtensions.contains(QFileInfo(szPath).suffix().toLower());
+}
+
+static bool pathIsInside(const QString &szPath,const QString &szDirectory)
+{
+	return (szPath == szDirectory) || szPath.startsWith(szDirectory + QChar('/'));
+}
+
+void C3Workspace::computeDefaultWorkspaceSymbolPaths(QStringList &lShallow,QStringList &lRecursive)
+{
+	// Each open file contributes its project root (recursive) or, if it has none, its own directory
+	QStringList lDirectories;
+
+	_p->oEditorsMutex.lock();
+	foreach(C3Editor * ed,_p->hEditors)
+	{
+		if(!fileHasIndexableSymbols(ed->path()))
+			continue;
+
+		QString szDir = ed->directory();
+		if(!szDir.isEmpty())
+			lDirectories.append(QDir::cleanPath(szDir));
+	}
+	_p->oEditorsMutex.unlock();
+
+	lDirectories.removeDuplicates();
+
+	QStringList lCandidateShallow;
+
+	foreach(const QString &szDir,lDirectories)
+	{
+		QString szRoot = findProjectRootForDirectory(szDir);
+		if(szRoot.isEmpty())
+		{
+			lCandidateShallow.append(szDir);
+			continue;
+		}
+
+		bool bCovered = false;
+
+		foreach(const QString &szOther,lRecursive)
+		{
+			if(pathIsInside(szRoot,szOther))
+			{
+				bCovered = true;
+				break;
+			}
+		}
+
+		if(bCovered)
+			continue;
+
+		for(int i = lRecursive.count() - 1;i >= 0;i--)
+		{
+			if(pathIsInside(lRecursive.at(i),szRoot))
+				lRecursive.removeAt(i);
+		}
+
+		lRecursive.append(szRoot);
+	}
+
+	lCandidateShallow.append(QDir::cleanPath(QDir::currentPath()));
+	lCandidateShallow.removeDuplicates();
+
+	foreach(const QString &szDir,lCandidateShallow)
+	{
+		bool bCovered = false;
+
+		foreach(const QString &szRoot,lRecursive)
+		{
+			if(pathIsInside(szDir,szRoot))
+			{
+				bCovered = true;
+				break;
+			}
+		}
+
+		if(!bCovered)
+			lShallow.append(szDir);
+	}
+
+	lShallow.sort();
+	lRecursive.sort();
+}
+
+void C3Workspace::maybeRescanDefaultWorkspaceSymbols()
+{
+	if(!isDefault())
+		return;
+
+	QStringList lShallow;
+	QStringList lRecursive;
+
+	computeDefaultWorkspaceSymbolPaths(lShallow,lRecursive);
+
+	if((lShallow == _p->lDefaultShallowSymbolPaths) && (lRecursive == _p->lDefaultRecursiveSymbolPaths))
+		return;
+
+	abortSymbolManagerReset();
+	startSymbolManagerReset();
+}
+
 void C3Workspace::startSymbolManagerReset()
 {
 	QStringList lPaths;
 	
 	unsigned int uFlags = 0;
 	
+	QStringList lRecursivePaths;
+
 	if(isDefault())
 	{
-		if(_p->hEditors.count() == 1)
-		{
-			// single editor, scan its path
-			_p->oEditorsMutex.lock();
-			C3Editor * ed = *(_p->hEditors.begin());
-			QString szDir = ed->directory();
-			if(!szDir.isEmpty())
-				lPaths.append(szDir);
-			_p->oEditorsMutex.unlock();
-		}
-		lPaths.append(QDir::currentPath());
+		computeDefaultWorkspaceSymbolPaths(lPaths,lRecursivePaths);
+
+		_p->lDefaultShallowSymbolPaths = lPaths;
+		_p->lDefaultRecursiveSymbolPaths = lRecursivePaths;
+
 		uFlags |= C3SymbolManagerRequestResetSymbolStore::LimitRecursionDepthTo1;
 	} else {
 		lPaths.append(_p->szRootPath);
@@ -1232,7 +1371,7 @@ void C3Workspace::startSymbolManagerReset()
 	if(_p->pResetSymbolStoreRequest)
 		abortSymbolManagerReset();
 	
-	_p->pResetSymbolStoreRequest = new C3SymbolManagerRequestResetSymbolStore(lPaths,_p->lFileExclusionPatterns,uFlags);
+	_p->pResetSymbolStoreRequest = new C3SymbolManagerRequestResetSymbolStore(lPaths,_p->lFileExclusionPatterns,uFlags,lRecursivePaths);
 
 	QObject::connect(
 			_p->pResetSymbolStoreRequest,

@@ -187,7 +187,7 @@ void C3SymbolManager::processResetSymbolStoreRequest(C3SymbolManagerRequestReset
 	_p->oStoreMutex.unlock();
 
 	QStringList lRescanPaths = pRequest->rescanPaths();
-	if(lRescanPaths.isEmpty())
+	if(lRescanPaths.isEmpty() && pRequest->recursiveRescanPaths().isEmpty())
 		return;
 
 	SYMBOL_MANAGER_TRACE("Starting CTags worker for %d rescan paths",lRescanPaths.count());
@@ -207,7 +207,8 @@ void C3SymbolManager::processResetSymbolStoreRequest(C3SymbolManagerRequestReset
 			-1,
 			uFlags
 		);
-	
+
+	pWorker->setRecursivePaths(pRequest->recursiveRescanPaths());
 	pWorker->setAutoDelete(true);
 
 	_p->oCTagsWorkersMutex.lock();
@@ -955,6 +956,182 @@ C3SymbolScope * C3SymbolManager::storeLockedResolveCppArrowOrDotTypeScope(
 	}
 
 	return pTypeScope;
+}
+
+C3SymbolScope * C3SymbolManager::storeLockedFindDotLanguageScopeByName(
+		C3Symbol::Language eLanguage,
+		const QString &szName,
+		C3SymbolScope * pFileContext,
+		C3SymbolScope * pGlobalScope
+	)
+{
+	// Strip generics, arrays, nullability and qualification: List<Foo>[] -> List, A.B.C -> C
+	QString szType = szName;
+
+	int idx = szType.indexOf(QChar('<'));
+	if(idx >= 0)
+		szType.truncate(idx);
+
+	idx = szType.indexOf(QChar('['));
+	if(idx >= 0)
+		szType.truncate(idx);
+
+	szType.remove(QChar('?'));
+	szType = szType.trimmed();
+
+	idx = szType.lastIndexOf(QChar('.'));
+	if(idx >= 0)
+		szType = szType.mid(idx + 1);
+
+	if(szType.isEmpty())
+		return NULL;
+
+	quint16 uTypeMask = C3Symbol::Class | C3Symbol::Union | C3Symbol::Namespace | C3Symbol::Enumeration;
+
+	C3SymbolScope * pScope = pFileContext ? pFileContext : pGlobalScope;
+
+	C3Symbol * pSym = pScope->findSymbolInThisScopeContainingScopesBaseClassesAndGlobalScope(szType,uTypeMask,pGlobalScope);
+	if(pSym)
+		return dynamic_cast<C3SymbolScope *>(pSym);
+
+	// There is no "using" information: accept a type with this name declared anywhere
+	C3SymbolMap * pAll = _p->pStore->allSymbolsForFirstLetter(szType,eLanguage);
+	if(!pAll)
+		return NULL;
+
+	for(C3SymbolMap::iterator it = pAll->lowerBound(szType);(it != pAll->end()) && ((*it)->identifier() == szType);++it)
+	{
+		if((*it)->type() & uTypeMask)
+			return dynamic_cast<C3SymbolScope *>(*it);
+	}
+
+	return NULL;
+}
+
+bool C3SymbolManager::storeLockedSelectSymbolsForDotLanguage(
+		C3Symbol::Language eLanguage,
+		C3SymbolFile * pFile,
+		C3TextEditorSymbolContext * pContext,
+		C3SymbolScope * pFileContext,
+		C3SymbolScope * pGlobalScope,
+		std::function<void(quint32,C3SymbolMap *,const QString &,quint16,unsigned int)> fnSymbolCallback,
+		unsigned int uBaseFlags
+	)
+{
+	C3TextEditorSymbolContext::AdditionalContext * pLeft = pContext->firstLeftContext();
+
+	if((!pLeft) || (pLeft->szOperator != m_szDot))
+	{
+		// Locals, parameters and members first. The caller then adds the flat completion,
+		// as types from other namespaces aren't reachable without "using" information.
+		storeLockedSelectSymbolsForCppCompleteVisibleSymbolsInScope(
+				pFile,
+				pContext,
+				pFileContext,
+				pGlobalScope,
+				fnSymbolCallback,
+				0xffffffff,
+				uBaseFlags
+			);
+
+		return false;
+	}
+
+	// Variable, this, or method call chain: same rules as C++
+	C3SymbolScope * pTypeScope = storeLockedResolveCppArrowOrDotTypeScope(pFile,pContext,pFileContext,pGlobalScope);
+
+	if(!pTypeScope)
+	{
+		// Type, enum or namespace chain (A.B.): resolve it by name, left to right
+		// lLeftContext.at(0) is the nearest: find the leftmost element of the chain
+		int i = 0;
+		int c = pContext->lLeftContext.count();
+
+		while(
+				((i + 1) < c) &&
+				(pContext->lLeftContext.at(i + 1)->szOperator == m_szDot) &&
+				(!pContext->lLeftContext.at(i + 1)->szText.isEmpty())
+			)
+			i++;
+
+		bool bFirst = true;
+
+		for(;i >= 0;i--)
+		{
+			C3TextEditorSymbolContext::AdditionalContext * pCtx = pContext->lLeftContext.at(i);
+
+			if(pCtx->szText.isEmpty())
+				return false;
+
+			if(bFirst)
+			{
+				bFirst = false;
+
+				pTypeScope = storeLockedFindDotLanguageScopeByName(eLanguage,pCtx->szText,pFileContext,pGlobalScope);
+
+				if(!pTypeScope)
+				{
+					// maybe a variable whose type lives in another namespace
+					C3SymbolScope * pScope = pFileContext ? pFileContext : pGlobalScope;
+					C3SymbolVariable * pVar = dynamic_cast<C3SymbolVariable *>(
+							pScope->findSymbolInThisScopeContainingScopesBaseClassesAndGlobalScope(
+									pCtx->szText,
+									C3Symbol::LocalVariable | C3Symbol::MemberVariable | C3Symbol::GlobalVariable,
+									pGlobalScope
+								)
+						);
+
+					if(pVar && (!pVar->typeName().isEmpty()))
+						pTypeScope = storeLockedFindDotLanguageScopeByName(eLanguage,pVar->typeName(),pFileContext,pGlobalScope);
+				}
+
+				if(!pTypeScope)
+					return false;
+
+				continue;
+			}
+
+			C3Symbol * pSym = pTypeScope->findSymbolInThisAndBaseClasses(
+					pCtx->szText,
+					C3Symbol::Class | C3Symbol::Union | C3Symbol::Namespace | C3Symbol::Enumeration |
+						C3Symbol::MemberVariable
+				);
+
+			C3SymbolVariable * pVar = dynamic_cast<C3SymbolVariable *>(pSym);
+
+			if(pVar)
+				pTypeScope = storeLockedFindDotLanguageScopeByName(eLanguage,pVar->typeName(),pFileContext,pGlobalScope);
+			else
+				pTypeScope = dynamic_cast<C3SymbolScope *>(pSym);
+
+			if(!pTypeScope)
+				return false;
+		}
+	}
+
+	if(!pTypeScope)
+		return false;
+
+	quint32 uTypeMask = C3Symbol::MemberVariable | C3Symbol::FunctionDefinition | C3Symbol::FunctionPrototype |
+			C3Symbol::Class | C3Symbol::Union | C3Symbol::Namespace | C3Symbol::Enumeration | C3Symbol::EnumerationMember;
+
+	fnSymbolCallback(uTypeMask,pTypeScope->symbols(),pContext->szText,1,uBaseFlags | AllowEmptyText);
+
+	if(pTypeScope->type() == C3Symbol::Class)
+	{
+		QList<C3SymbolClass *> * pBaseClasses = dynamic_cast<C3SymbolClass *>(pTypeScope)->baseClasses();
+		if(pBaseClasses)
+			storeLockedSelectSymbolsForCppCompleteVisibleSymbolsInBaseClasses(
+					pBaseClasses,
+					pContext,
+					fnSymbolCallback,
+					uTypeMask,
+					1,
+					uBaseFlags | AllowEmptyText
+				);
+	}
+
+	return true;
 }
 
 void C3SymbolManager::storeLockedSelectSymbolsForCppCompleteVisibleSymbolsInScope(
@@ -1796,7 +1973,27 @@ void C3SymbolManager::processPerformCompletionRequest(C3SymbolManagerRequestPerf
 			break;
 			case C3Symbol::Java:
 			case C3Symbol::CSharp:
-				if(!pContext->szText.isEmpty())
+				bCompleted = storeLockedSelectSymbolsForDotLanguage(
+						pRequest->language(),
+						pFile ? pFile : _p->pStore->rootFile(),
+						pRequest->context(),
+						pFileContext,
+						pGlobalScope,
+						[this,pCompletions](quint32 uTypeMask,C3SymbolMap *pSymbols,const QString &szToComplete,quint16 uScore,unsigned int uFlags)
+						{
+							storeLockedAddCompletions(
+									pCompletions,
+									uTypeMask,
+									pSymbols,
+									szToComplete,
+									uScore,
+									uFlags
+								);
+						},
+						uCompletionFlags
+					);
+
+				if((!bCompleted) && (!pContext->szText.isEmpty()))
 					addKeywordCompletions(
 							pCompletions,
 							(pRequest->language() == C3Symbol::Java) ? _p->lJavaKeywords : _p->lCSharpKeywords,
@@ -1804,9 +2001,6 @@ void C3SymbolManager::processPerformCompletionRequest(C3SymbolManagerRequestPerf
 							0,
 							uCompletionFlags
 						);
-
-				// symbols come from the flat completion below
-				bCompleted = false;
 			break;
 			default:
 				bCompleted = false;
@@ -1837,6 +2031,31 @@ void C3SymbolManager::processPerformCompletionRequest(C3SymbolManagerRequestPerf
 					0,
 					uCompletionFlags
 				);
+		}
+
+		// Symbols are bucketed by first letter: a case insensitive match must
+		// also look in the bucket of the other case (so "ru" finds "Run").
+		if((uCompletionFlags & MatchCaseInsensitive) && (!pContext->szText.isEmpty()))
+		{
+			QString szOtherCase = pContext->szText;
+			QChar c = szOtherCase.at(0);
+			szOtherCase[0] = c.isUpper() ? c.toLower() : c.toUpper();
+
+			if(szOtherCase.at(0) != c)
+			{
+				pAllSymbols = _p->pStore->allSymbolsForFirstLetter(szOtherCase,pRequest->language());
+				if(pAllSymbols)
+				{
+					storeLockedAddCompletions(
+							pCompletions,
+							0xffffffff,
+							pAllSymbols,
+							szOtherCase,
+							0,
+							uCompletionFlags
+						);
+				}
+			}
 		}
 	}
 
@@ -2288,6 +2507,30 @@ void C3SymbolManager::storeLockedIdentifySymbol(
 							if(uTypeMask & (C3Symbol::FunctionPrototype | C3Symbol::FunctionDefinition))
 								uTypeMask |= (C3Symbol::FunctionPrototype | C3Symbol::FunctionDefinition); // always both prototypes and definitions
 
+							storeLockedAddSymbolInfos(
+									pInfoList,
+									pContext->oRange,
+									uTypeMask,
+									pSymbols,
+									szToComplete,
+									uScore,
+									uFlags,
+									bAddSymbolPointers
+								);
+						},
+						0 // base flags
+					);
+			break;
+			case C3Symbol::Java:
+			case C3Symbol::CSharp:
+				bCompleted = storeLockedSelectSymbolsForDotLanguage(
+						eLanguage,
+						pFile ? pFile : _p->pStore->rootFile(),
+						pContext,
+						pFileContext,
+						pGlobalScope,
+						[this,pInfoList,pContext,bAddSymbolPointers](quint32 uTypeMask,C3SymbolMap *pSymbols,const QString &szToComplete,quint16 uScore,unsigned int uFlags)
+						{
 							storeLockedAddSymbolInfos(
 									pInfoList,
 									pContext->oRange,

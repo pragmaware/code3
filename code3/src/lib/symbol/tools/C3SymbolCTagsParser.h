@@ -51,6 +51,14 @@ public:
 
 private:
 	QString filterTypeFromSearchPattern(const QString &szType);
+	void addParametersFromSignature(
+			C3SymbolFile * pFile,
+			C3Symbol::Language eLanguage,
+			const QString &szSignature,
+			const QString &szFunctionScope,
+			unsigned int uLineNumber,
+			unsigned int uEndLineNumber
+		);
 	//void addLocalsFromLastFunctionDefinitionSignature(C3Symbol::Language eLanguage,unsigned int uLineNumber,C3SymbolFile * pFile);
 	//void addLocalsFromParameterDeclaration(const QString &szParameterDeclaration,const QString &szScope,C3Symbol::Language eLanguage,unsigned int uLineNumber,C3SymbolFile * pFile);
 

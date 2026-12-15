@@ -148,6 +148,7 @@ bool C3SymbolCTagsRunner::runJob(C3SymbolCTagsRunnerJob * pJob)
 	lArgs.append(__literal("--php-kinds=cdfinltv"));
 	lArgs.append(__literal("--javascript-kinds=fcmpv"));
 	lArgs.append(__literal("--java-kinds=cefgilmp"));
+	lArgs.append(__literal("--kinds-C#=+l"));
 	lArgs.append(__literal("--python-kinds=cfmvzl"));
 	lArgs.append(__literal("--kinds-CPreProcessor=*"));
 	lArgs.append(__literal("--fields=NFPaeiKlmnrSstzZ"));

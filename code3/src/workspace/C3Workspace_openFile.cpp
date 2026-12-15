@@ -214,7 +214,6 @@ void C3Workspace::slotOpenFileWorkerTerminated(const QVariant &vLink)
 
 	_p->oEditorsMutex.lock();
 	_p->hEditors.insert(pEditor->id(),pEditor);
-	int iCount = _p->hEditors.count();
 	_p->oEditorsMutex.unlock();
 
 	//qDebug("CREATED EDITOR FOR PATH (%s) ACTIVATE IS %d",szPath.toUtf8().data(),bActivate);
@@ -225,11 +224,6 @@ void C3Workspace::slotOpenFileWorkerTerminated(const QVariant &vLink)
 
 	if(bActivate)
 		activateEditor(pEditor);
-	
-	if(isDefault() && (iCount == 1))
-	{
-		// With a single file reset the symbol manager so the right directory is added
-		abortSymbolManagerReset();
-		startSymbolManagerReset(); // reset symbol manager right away
-	}
+
+	maybeRescanDefaultWorkspaceSymbols();
 }

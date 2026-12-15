@@ -17,9 +17,15 @@
 
 #include "C3SymbolManagerRequestResetSymbolStore.h"
 
-C3SymbolManagerRequestResetSymbolStore::C3SymbolManagerRequestResetSymbolStore(const QStringList &lRescanPaths,const QStringList &lExclusionPatterns,unsigned int uFlags)
+C3SymbolManagerRequestResetSymbolStore::C3SymbolManagerRequestResetSymbolStore(
+		const QStringList &lRescanPaths,
+		const QStringList &lExclusionPatterns,
+		unsigned int uFlags,
+		const QStringList &lRecursiveRescanPaths
+	)
 	: C3SymbolManagerRequest(ResetSymbolStore),
 		m_lRescanPaths(lRescanPaths),
+		m_lRecursiveRescanPaths(lRecursiveRescanPaths),
 		m_lExclusionPatterns(lExclusionPatterns),
 		m_uFlags(uFlags)
 {

@@ -200,6 +200,23 @@ private:
 			unsigned int uBaseFlags
 		);
 
+	bool storeLockedSelectSymbolsForDotLanguage(
+			C3Symbol::Language eLanguage,
+			C3SymbolFile * pFile,
+			C3TextEditorSymbolContext * pContext,
+			C3SymbolScope * pFileContext,
+			C3SymbolScope * pGlobalScope,
+			std::function<void(quint32,C3SymbolMap *,const QString &,quint16,unsigned int)> fnSymbolCallback,
+			unsigned int uBaseFlags
+		);
+
+	C3SymbolScope * storeLockedFindDotLanguageScopeByName(
+			C3Symbol::Language eLanguage,
+			const QString &szName,
+			C3SymbolScope * pFileContext,
+			C3SymbolScope * pGlobalScope
+		);
+
 	void storeLockedSelectSymbolsForCppCompleteVisibleSymbolsInScope(
 			C3SymbolFile * pFile,
 			C3TextEditorSymbolContext * pContext,

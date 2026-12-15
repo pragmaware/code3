@@ -48,6 +48,7 @@ public:
 	C3SymbolCTagsRunner * pRunner;
 	QHash<QString,C3SymbolFile *> * pFiles;
 	QStringList lPaths;
+	QStringList lRecursivePaths;
 	bool bAbortSignal;
 	int iEditorId;
 	unsigned int uFlags;
@@ -80,6 +81,11 @@ C3SymbolManagerCTagsWorker::C3SymbolManagerCTagsWorker(
 	_p->bAbortSignal = false;
 	_p->iEditorId = iEditorId;
 	_p->uFlags = uFlags;
+}
+
+void C3SymbolManagerCTagsWorker::setRecursivePaths(const QStringList &lPaths)
+{
+	_p->lRecursivePaths = lPaths;
 }
 
 C3SymbolManagerCTagsWorker::~C3SymbolManagerCTagsWorker()
@@ -215,6 +221,8 @@ QString C3SymbolManagerCTagsWorker::runInternal()
 		_p->pRunner = new C3SymbolCTagsRunner(_p->szCTagsToolPath);
 		foreach(QString s,_p->lPaths)
 			_p->pRunner->addJob(s,QString(),_p->lExclusionPatterns,uFlags);
+		foreach(QString s,_p->lRecursivePaths)
+			_p->pRunner->addJob(s,QString(),_p->lExclusionPatterns,uFlags & ~C3SymbolCTagsRunner::JobLimitRecursionDepthTo1);
 		_p->oSymbolManagerMutex.unlock();
 	}
 

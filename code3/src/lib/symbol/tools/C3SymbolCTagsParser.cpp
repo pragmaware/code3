@@ -53,6 +53,12 @@ public:
 	
 	QString sPathToReplace;
 	QString sPathReplacement;
+
+	// Last C#/Java method seen: ctags emits locals after their method, without scope
+	QString szLastFunctionFile;
+	QString szLastFunctionScope;
+	unsigned int uLastFunctionLine;
+	unsigned int uLastFunctionEndLine;
 };
 
 #define _p m_pC3SCTP
@@ -62,6 +68,8 @@ C3SymbolCTagsParser::C3SymbolCTagsParser()
 	_p = new C3SymbolCTagsParserPrivate();
 
 	_p->pFiles = new QHash<QString,C3SymbolFile *>();
+	_p->uLastFunctionLine = 0;
+	_p->uLastFunctionEndLine = 0;
 
 	_p->cTab = QChar('\t');
 	_p->cExclamation = QChar('!');
@@ -210,6 +218,87 @@ QHash<QString,C3SymbolFile *> * C3SymbolCTagsParser::takeSymbolFiles()
 	QHash<QString,C3SymbolFile *> * pRet = _p->pFiles;
 	_p->pFiles = NULL;
 	return pRet;
+}
+
+void C3SymbolCTagsParser::addParametersFromSignature(
+		C3SymbolFile * pFile,
+		C3Symbol::Language eLanguage,
+		const QString &szSignature,
+		const QString &szFunctionScope,
+		unsigned int uLineNumber,
+		unsigned int uEndLineNumber
+	)
+{
+	// ctags has no parameter kind for C# and Java: split the signature at top level commas
+	QStringList lParameters;
+	QString szCurrent;
+	int iDepth = 0;
+
+	for(QChar c : szSignature)
+	{
+		ushort u = c.unicode();
+
+		if((u == '<') || (u == '(') || (u == '[') || (u == '{'))
+			iDepth++;
+		else if((u == '>') || (u == ')') || (u == ']') || (u == '}'))
+			iDepth--;
+
+		if((u == ',') && (iDepth == 0))
+		{
+			lParameters.append(szCurrent);
+			szCurrent.clear();
+			continue;
+		}
+
+		szCurrent.append(c);
+	}
+
+	lParameters.append(szCurrent);
+
+	static QRegularExpression rxAttributes(QString("^(\\[[^\\]]*\\]\\s*)+|^(@\\w+(\\([^)]*\\))?\\s*)+"));
+	static QRegularExpression rxModifiers(QString("^((out|ref|in|params|this|final|scoped|readonly)\\s+)+"));
+
+	for(QString szParameter : lParameters)
+	{
+		int idx = szParameter.indexOf(QChar('='));
+		if(idx >= 0)
+			szParameter.truncate(idx);
+
+		szParameter = szParameter.trimmed();
+		szParameter.remove(rxAttributes);
+		szParameter = szParameter.trimmed();
+		szParameter.remove(rxModifiers);
+		szParameter = szParameter.trimmed();
+		szParameter.remove(rxAttributes); // Java: final @Nullable String s
+		szParameter = szParameter.trimmed();
+
+		// Java varargs
+		szParameter.replace(QString("..."),QString("[] "));
+
+		idx = szParameter.length() - 1;
+		while((idx >= 0) && (szParameter.at(idx).isLetterOrNumber() || (szParameter.at(idx) == QChar('_'))))
+			idx--;
+
+		QString szName = szParameter.mid(idx + 1);
+		QString szType = szParameter.left(idx + 1).trimmed();
+
+		if(szName.isEmpty() || szType.isEmpty() || szName.at(0).isDigit())
+			continue;
+
+		pFile->addSymbol(
+				new C3SymbolVariable(
+						pFile,
+						eLanguage,
+						C3Symbol::LocalVariable,
+						szName,
+						szFunctionScope,
+						C3Symbol::AccessLevelUnknown,
+						uLineNumber,
+						uEndLineNumber,
+						szType
+					)
+			);
+	}
 }
 
 QString C3SymbolCTagsParser::filterTypeFromSearchPattern(const QString &szType)
@@ -987,6 +1076,24 @@ bool C3SymbolCTagsParser::parseLine(const char * pLine,int len,QString &szError)
 
 	//qDebug("Language %s, kind %s, line num %s",szLanguage.toUtf8().data(),szKind.toUtf8().data(),szLineNumber.toUtf8().data());
 
+	bool bDotLanguage = (uLanguage == C3Symbol::Java) || (uLanguage == C3Symbol::CSharp);
+
+	if(bDotLanguage)
+	{
+		// The C# parser reports "using var x = ..." as a typedef
+		if((uType == C3Symbol::TypeDefinition) && szPattern.contains(QString("using var ")))
+			uType = C3Symbol::LocalVariable;
+
+		if(
+				(uType == C3Symbol::LocalVariable) &&
+				szScope.isEmpty() &&
+				(szFileName == _p->szLastFunctionFile) &&
+				(uLineNumber >= _p->uLastFunctionLine) &&
+				(uLineNumber <= _p->uLastFunctionEndLine)
+			)
+			szScope = _p->szLastFunctionScope;
+	}
+
 	if(szType.isEmpty() && ((uLanguage == C3Symbol::Cpp) || (uLanguage == C3Symbol::Java) || (uLanguage == C3Symbol::CSharp)))
 	{
 		if(uType & (C3Symbol::FunctionDefinition | C3Symbol::FunctionPrototype | C3Symbol::GlobalVariable | C3Symbol::MemberVariable | C3Symbol::LocalVariable))
@@ -1099,6 +1206,18 @@ bool C3SymbolCTagsParser::parseLine(const char * pLine,int len,QString &szError)
 				);
 
 			pFile->addSymbol(pTag);
+
+			if(bDotLanguage)
+			{
+				QString szFunctionScope = szScope.isEmpty() ? szIdentifier : (szScope + QChar('.') + szIdentifier);
+
+				_p->szLastFunctionFile = szFileName;
+				_p->szLastFunctionScope = szFunctionScope;
+				_p->uLastFunctionLine = uLineNumber;
+				_p->uLastFunctionEndLine = uEndLineNumber;
+
+				addParametersFromSignature(pFile,(C3Symbol::Language)uLanguage,szSignature,szFunctionScope,uLineNumber,uEndLineNumber);
+			}
 		}
 		break;
 		case C3Symbol::FunctionPrototype:

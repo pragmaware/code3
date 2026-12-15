@@ -32,11 +32,18 @@ public:
 		LimitRecursionDepthTo1 = 1
 	};
 
-	C3SymbolManagerRequestResetSymbolStore(const QStringList &lRescanPaths,const QStringList &lExclusionPatterns,unsigned int uFlags);
+	// lRecursiveRescanPaths are always scanned recursively, regardless of LimitRecursionDepthTo1
+	C3SymbolManagerRequestResetSymbolStore(
+			const QStringList &lRescanPaths,
+			const QStringList &lExclusionPatterns,
+			unsigned int uFlags,
+			const QStringList &lRecursiveRescanPaths = QStringList()
+		);
 	virtual ~C3SymbolManagerRequestResetSymbolStore();
 
 private:
 	QStringList m_lRescanPaths;
+	QStringList m_lRecursiveRescanPaths;
 	QStringList m_lExclusionPatterns;
 	unsigned int m_uFlags;
 	
@@ -55,6 +62,11 @@ public:
 	const QStringList & rescanPaths() const
 	{
 		return m_lRescanPaths;
+	}
+
+	const QStringList & recursiveRescanPaths() const
+	{
+		return m_lRecursiveRescanPaths;
 	}
 
 }; // class C3SymbolManagerRequestResetSymbolStore
