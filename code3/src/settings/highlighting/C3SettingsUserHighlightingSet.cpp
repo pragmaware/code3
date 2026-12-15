@@ -24,6 +24,7 @@
 #include <C3TextEditorModePHPSharedData.h>
 #include <C3TextEditorModeJavaSharedData.h>
 #include <C3TextEditorModeRustSharedData.h>
+#include <C3TextEditorModeCSharpSharedData.h>
 
 C3SettingsUserHighlightingSet::C3SettingsUserHighlightingSet()
 {
@@ -108,4 +109,5 @@ void C3SettingsUserHighlightingSet::setDefaults()
 	C3TextEditorModePHPSharedData::setDefaultUserHighlightingSet(this);
 	C3TextEditorModeJavaSharedData::setDefaultUserHighlightingSet(this);
 	C3TextEditorModeRustSharedData::setDefaultUserHighlightingSet(this);
+	C3TextEditorModeCSharpSharedData::setDefaultUserHighlightingSet(this);
 }

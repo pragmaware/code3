@@ -145,6 +145,26 @@ public:
 		InPythonTripleSingleQuoteComment = (1 << 8),
 		InPythonTripleDoubleQuoteComment = (1 << 9),
 		
+		// YAML mode is independent so it shares bits with other modes.
+		// The high 16 bits store the indentation of the line that opened a block scalar.
+		InYAMLSingleLineComment = (1 << 1), // not inter-line
+		InYAMLBlockScalar = (1 << 2),
+		InYAMLMultiLineDoubleQuoteString = (1 << 3),
+		InYAMLMultiLineSingleQuoteString = (1 << 4),
+
+		// INI mode is independent so it shares bits with other modes.
+		InINISingleLineComment = (1 << 1), // not inter-line
+
+		// C# mode is independent so it shares bits with other modes.
+		// The high 16 bits store the quote count of a raw string literal.
+		InCSharpSingleLineComment = (1 << 1), // not inter-line
+		InCSharpMultiLineComment = (1 << 2),
+		InCSharpString = (1 << 3), // not inter-line
+		InCSharpVerbatimString = (1 << 4),
+		InCSharpRawString = (1 << 5),
+		InCSharpInterpolatedString = (1 << 6), // modifier of InCSharpVerbatimString
+		InCSharpPreprocessor = (1 << 7), // not inter-line
+
 		// VHDL mode is independent so it shared bits with other modes.
 		InVHDLSingleLineComment = (1 << 1),
 		InVHDLDoubleQuoteString = (1 << 2),
@@ -160,6 +180,9 @@ public:
 		CPPInterLineFlagMask = InCPPMultiLineComment | InCPPPreprocessor,
 		JavaInterLineFlagMask = InJavaMultiLineComment,
 		RustInterLineFlagMask = InRustMultiLineComment,
+		YAMLInterLineFlagMask = InYAMLBlockScalar | InYAMLMultiLineDoubleQuoteString | InYAMLMultiLineSingleQuoteString | 0xffff0000,
+		INIInterLineFlagMask = 0,
+		CSharpInterLineFlagMask = InCSharpMultiLineComment | InCSharpVerbatimString | InCSharpRawString | InCSharpInterpolatedString | 0xffff0000,
 		CMakeInterLineFlagMask = InCMakeMultiLineComment | InCMakeMultiLineString,
 		ChatScriptInterLineFlagMask = 0,
 		ASMInternLineFlagMask = InASMMultiLineComment | InASMPreprocessor,
@@ -187,6 +210,9 @@ protected:
 
 
 	C3TextEditorLine::Block * createBlock(const QChar * pBegin,int iLength,QColor * pColor,unsigned int uSpecialFlags);
+
+	// Creates blocks for the text in [pBegin,pEnd) splitting tab runs (which need IsTabBlock) and long runs.
+	void createBlocks(const QChar * pBegin,const QChar * pEnd,QColor * pColor);
 	bool pointingAtString(const char * szString,int iLength);
 	bool pointingAtString(const QChar * szString,int iLength);
 	const QChar * findString(const char * szString,int iLength);

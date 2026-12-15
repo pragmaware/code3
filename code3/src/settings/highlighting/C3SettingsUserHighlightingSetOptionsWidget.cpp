@@ -53,6 +53,7 @@ void C3SettingsUserHighlightingSetOptionsWidget::createWidgets()
 {
 	createWidgetsForLanguage("cpp","C/C++");
 	createWidgetsForLanguage("java","Java");
+	createWidgetsForLanguage("csharp","C#");
 	createWidgetsForLanguage("php","PHP");
 }
 

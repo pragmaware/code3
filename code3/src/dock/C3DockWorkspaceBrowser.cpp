@@ -146,6 +146,10 @@ C3DockWorkspaceBrowser::C3DockWorkspaceBrowser(QWidget * pParent)
 	_p->hGroupByFileExtension.insert("py",__tr("Python files"));
 	_p->hGroupByFileExtension.insert("pl",__tr("Perl files"));
 	_p->hGroupByFileExtension.insert("java",__tr("Java files"));
+	_p->hGroupByFileExtension.insert("cs",__tr("C# files"));
+	_p->hGroupByFileExtension.insert("yaml",__tr("YAML files"));
+	_p->hGroupByFileExtension.insert("yml",__tr("YAML files"));
+	_p->hGroupByFileExtension.insert("ini",__tr("INI files"));
 	_p->hGroupByFileExtension.insert("m",__tr("Objective C files"));
 	_p->hGroupByFileExtension.insert("html",__tr("HTML files"));
 	_p->hGroupByFileExtension.insert("htm",__tr("HTML files"));

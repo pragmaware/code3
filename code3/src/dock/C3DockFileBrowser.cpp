@@ -233,6 +233,7 @@ C3DockFileBrowser::C3DockFileBrowser(QWidget * pParent)
 	_p->hIconMap.insert("xlsx","xlsx.png");
 	_p->hIconMap.insert("xml","xml.png");
 	_p->hIconMap.insert("yml","yml.png");
+	_p->hIconMap.insert("yaml","yml.png");
 	_p->hIconMap.insert("zip","zip.png");
 	
 	//setDirectory(QDir::currentPath());

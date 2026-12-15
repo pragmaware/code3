@@ -45,6 +45,33 @@ C3TextEditorLine::Block * C3TextEditorModeParser::createBlock(const QChar * pBeg
 	return pBlock;
 }
 
+void C3TextEditorModeParser::createBlocks(const QChar * pBegin,const QChar * pEnd,QColor * pColor)
+{
+	while(pBegin < pEnd)
+	{
+		const QChar * p = pBegin;
+
+		if(p->unicode() == (ushort)'\t')
+		{
+			while((p < pEnd) && (p->unicode() == (ushort)'\t'))
+				p++;
+
+			createBlock(pBegin,p - pBegin,pColor,C3TextEditorLine::Block::IsTabBlock);
+			pBegin = p;
+			continue;
+		}
+
+		// We avoid creating blocks longer than 256 characters. This improves painting performance with veeeery long lines.
+		const QChar * pChunkEnd = ((pEnd - p) > 256) ? (p + 256) : pEnd;
+
+		while((p < pChunkEnd) && (p->unicode() != (ushort)'\t'))
+			p++;
+
+		createBlock(pBegin,p - pBegin,pColor,0);
+		pBegin = p;
+	}
+}
+
 bool C3TextEditorModeParser::pointingAtString(const char * szString,int iLength)
 {
 	const QChar * p = m_p->p;

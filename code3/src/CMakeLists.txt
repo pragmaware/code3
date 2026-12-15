@@ -14,6 +14,7 @@
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/chatscript
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/cmake
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/csharp
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/cpp/codeedit
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/cpp/codeedit/addinclude
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/cpp/codeedit/genenumswitch
@@ -21,6 +22,7 @@
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/css
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/dart
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/html
+		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/ini
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/java
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/javascript
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/php
@@ -30,6 +32,7 @@
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/sql
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/xml
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/vhdl
+		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/mode/yaml
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/text/options
 		${CMAKE_CURRENT_SOURCE_DIR}/editor/image
 		${CMAKE_CURRENT_SOURCE_DIR}/externalcommand
@@ -152,6 +155,13 @@ SET(
 		editor/text/mode/rust/C3TextEditorModeRust.cpp
 		editor/text/mode/rust/C3TextEditorModeParserRust.cpp
 		editor/text/mode/rust/C3TextEditorModeRustSharedData.cpp
+		editor/text/mode/csharp/C3TextEditorModeCSharp.cpp
+		editor/text/mode/csharp/C3TextEditorModeParserCSharp.cpp
+		editor/text/mode/csharp/C3TextEditorModeCSharpSharedData.cpp
+		editor/text/mode/ini/C3TextEditorModeINI.cpp
+		editor/text/mode/ini/C3TextEditorModeParserINI.cpp
+		editor/text/mode/yaml/C3TextEditorModeYAML.cpp
+		editor/text/mode/yaml/C3TextEditorModeParserYAML.cpp
 		editor/text/mode/sql/C3TextEditorModeSQL.cpp
 		editor/text/mode/sql/C3TextEditorModeParserSQL.cpp
 		editor/text/mode/xml/C3TextEditorModeXML.cpp
