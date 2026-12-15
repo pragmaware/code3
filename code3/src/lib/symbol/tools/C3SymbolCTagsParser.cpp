@@ -97,6 +97,8 @@ C3SymbolCTagsParser::C3SymbolCTagsParser()
 	_p->hLanguageMap.insert("Python",C3Symbol::Python);
 	_p->hLanguageMap.insert("python",C3Symbol::Python);
 	_p->hLanguageMap.insert("py",C3Symbol::Python);
+	_p->hLanguageMap.insert("Rust",C3Symbol::Rust);
+	_p->hLanguageMap.insert("rust",C3Symbol::Rust);
 
 	_p->hKindMap.insert("enum",C3Symbol::Enumeration);
 	_p->hKindMap.insert("enumerator",C3Symbol::EnumerationMember);
@@ -116,6 +118,15 @@ C3SymbolCTagsParser::C3SymbolCTagsParser()
 	_p->hKindMap.insert("variable",C3Symbol::GlobalVariable);
 	_p->hKindMap.insert("using",C3Symbol::ImportedScope);
 	_p->hKindMap.insert("tparam",C3Symbol::TemplateParameter);
+
+	// Java, C#, PHP and Rust kinds (unknown kinds are dropped)
+	_p->hKindMap.insert("field",C3Symbol::MemberVariable);
+	_p->hKindMap.insert("event",C3Symbol::MemberVariable);
+	_p->hKindMap.insert("interface",C3Symbol::Class);
+	_p->hKindMap.insert("enumConstant",C3Symbol::EnumerationMember);
+	_p->hKindMap.insert("package",C3Symbol::Namespace);
+	_p->hKindMap.insert("module",C3Symbol::Namespace);
+	_p->hKindMap.insert("implementation",C3Symbol::Class);
 
 	/*
 	

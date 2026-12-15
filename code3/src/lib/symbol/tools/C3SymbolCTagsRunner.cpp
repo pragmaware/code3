@@ -121,7 +121,7 @@ bool C3SymbolCTagsRunner::runJob(C3SymbolCTagsRunnerJob * pJob)
 	lArgs.append(__literal("-R"));
 	lArgs.append(__literal("-u"));
 	lArgs.append(__literal("-G")); // guess language eagerly : will open the file and look at first line even if extensionless (needed for STL)
-	lArgs.append(__literal("--languages=c,c++,c#,java,php,javascript,cuda,cpreprocessor,python"));
+	lArgs.append(__literal("--languages=c,c++,c#,java,php,javascript,cuda,cpreprocessor,python,rust"));
 	lArgs.append(__literal("--excmd=pattern"));
 	lArgs.append(__literal("--extras=-qf"));
 	lArgs.append(__literal("--map-javascript=+.dart"));
@@ -201,6 +201,11 @@ bool C3SymbolCTagsRunner::runJob(C3SymbolCTagsRunnerJob * pJob)
 	{
 		if(proc.state() == QProcess::NotRunning)
 		{
+			// A path with no taggable files produces no output: that's not an error
+			// and must not discard the results of the other jobs.
+			if((proc.exitStatus() == QProcess::NormalExit) && (proc.exitCode() == 0) && (proc.bytesAvailable() < 1))
+				return true;
+
 #ifdef DEBUG_RUNNER
 			qDebug("[C3SymbolCTagsRunner] CTags process died without emitting any data");
 #endif //DEBUG_RUNNER

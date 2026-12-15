@@ -307,7 +307,7 @@ void C3SymbolStore::buildSymbolsByLanguageForSymbolList(C3SymbolList &lSymbolLis
 
 	static QString szScopeSeparator1 = __ascii(".");
 	static QString szScopeSeparator2 = __ascii("::");
-	QString szScopeSeparator = ((eLanguage == C3Symbol::Cpp) || (eLanguage == C3Symbol::Php)) ? szScopeSeparator2 : szScopeSeparator1;
+	QString szScopeSeparator = ((eLanguage == C3Symbol::Cpp) || (eLanguage == C3Symbol::Php) || (eLanguage == C3Symbol::Rust)) ? szScopeSeparator2 : szScopeSeparator1;
 
 	// symbols at each scope level (level 0 is unused because it's processed "on-the-fly")
 	C3SymbolList * aSymbols[MAX_SCOPE_LEVELS];

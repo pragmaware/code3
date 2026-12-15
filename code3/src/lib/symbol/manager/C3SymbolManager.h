@@ -243,6 +243,8 @@ private:
 
 	void buildCPPKeywordList();
 	void buildPHPKeywordList();
+	void buildJavaKeywordList();
+	void buildCSharpKeywordList();
 
 	C3SymbolManagerClassDescription * storeLockedDescribeClass(const QString &szFullClassName,C3Symbol::Language eLanguage);
 	C3SymbolManagerClassDescription * storeLockedDescribeClass(C3SymbolClass * pClass);

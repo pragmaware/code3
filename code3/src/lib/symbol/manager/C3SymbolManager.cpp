@@ -69,6 +69,8 @@ public:
 	QHash<QString,int> hTokensToFilterInTypes;
 	QStringList lCPPKeywords; // sorted
 	QStringList lPHPKeywords; // sorted
+	QStringList lJavaKeywords; // sorted
+	QStringList lCSharpKeywords; // sorted
 	QHash<QString,C3SymbolFile *> hSymbolFiles;
 
 	QMutex oStoreMutex;
@@ -1450,6 +1452,171 @@ void C3SymbolManager::buildPHPKeywordList()
 	_p->lPHPKeywords.append(__literal("$this"));
 }
 
+void C3SymbolManager::buildJavaKeywordList()
+{
+	_p->lJavaKeywords.clear();
+
+	_p->lJavaKeywords.append(__literal("abstract"));
+	_p->lJavaKeywords.append(__literal("assert"));
+	_p->lJavaKeywords.append(__literal("boolean"));
+	_p->lJavaKeywords.append(__literal("break"));
+	_p->lJavaKeywords.append(__literal("byte"));
+	_p->lJavaKeywords.append(__literal("case"));
+	_p->lJavaKeywords.append(__literal("catch"));
+	_p->lJavaKeywords.append(__literal("char"));
+	_p->lJavaKeywords.append(__literal("class"));
+	_p->lJavaKeywords.append(__literal("const"));
+	_p->lJavaKeywords.append(__literal("continue"));
+	_p->lJavaKeywords.append(__literal("default"));
+	_p->lJavaKeywords.append(__literal("do"));
+	_p->lJavaKeywords.append(__literal("double"));
+	_p->lJavaKeywords.append(__literal("else"));
+	_p->lJavaKeywords.append(__literal("enum"));
+	_p->lJavaKeywords.append(__literal("extends"));
+	_p->lJavaKeywords.append(__literal("final"));
+	_p->lJavaKeywords.append(__literal("finally"));
+	_p->lJavaKeywords.append(__literal("float"));
+	_p->lJavaKeywords.append(__literal("for"));
+	_p->lJavaKeywords.append(__literal("if"));
+	_p->lJavaKeywords.append(__literal("implements"));
+	_p->lJavaKeywords.append(__literal("import"));
+	_p->lJavaKeywords.append(__literal("instanceof"));
+	_p->lJavaKeywords.append(__literal("int"));
+	_p->lJavaKeywords.append(__literal("interface"));
+	_p->lJavaKeywords.append(__literal("long"));
+	_p->lJavaKeywords.append(__literal("native"));
+	_p->lJavaKeywords.append(__literal("new"));
+	_p->lJavaKeywords.append(__literal("package"));
+	_p->lJavaKeywords.append(__literal("private"));
+	_p->lJavaKeywords.append(__literal("protected"));
+	_p->lJavaKeywords.append(__literal("public"));
+	_p->lJavaKeywords.append(__literal("record"));
+	_p->lJavaKeywords.append(__literal("return"));
+	_p->lJavaKeywords.append(__literal("short"));
+	_p->lJavaKeywords.append(__literal("static"));
+	_p->lJavaKeywords.append(__literal("strictfp"));
+	_p->lJavaKeywords.append(__literal("super"));
+	_p->lJavaKeywords.append(__literal("switch"));
+	_p->lJavaKeywords.append(__literal("synchronized"));
+	_p->lJavaKeywords.append(__literal("this"));
+	_p->lJavaKeywords.append(__literal("throw"));
+	_p->lJavaKeywords.append(__literal("throws"));
+	_p->lJavaKeywords.append(__literal("transient"));
+	_p->lJavaKeywords.append(__literal("try"));
+	_p->lJavaKeywords.append(__literal("var"));
+	_p->lJavaKeywords.append(__literal("void"));
+	_p->lJavaKeywords.append(__literal("volatile"));
+	_p->lJavaKeywords.append(__literal("while"));
+	_p->lJavaKeywords.append(__literal("yield"));
+	_p->lJavaKeywords.append(__literal("false"));
+	_p->lJavaKeywords.append(__literal("null"));
+	_p->lJavaKeywords.append(__literal("true"));
+
+	// addKeywordCompletions() relies on the list being sorted
+	_p->lJavaKeywords.sort();
+}
+
+void C3SymbolManager::buildCSharpKeywordList()
+{
+	_p->lCSharpKeywords.clear();
+
+	_p->lCSharpKeywords.append(__literal("abstract"));
+	_p->lCSharpKeywords.append(__literal("as"));
+	_p->lCSharpKeywords.append(__literal("async"));
+	_p->lCSharpKeywords.append(__literal("await"));
+	_p->lCSharpKeywords.append(__literal("base"));
+	_p->lCSharpKeywords.append(__literal("bool"));
+	_p->lCSharpKeywords.append(__literal("break"));
+	_p->lCSharpKeywords.append(__literal("byte"));
+	_p->lCSharpKeywords.append(__literal("case"));
+	_p->lCSharpKeywords.append(__literal("catch"));
+	_p->lCSharpKeywords.append(__literal("char"));
+	_p->lCSharpKeywords.append(__literal("checked"));
+	_p->lCSharpKeywords.append(__literal("class"));
+	_p->lCSharpKeywords.append(__literal("const"));
+	_p->lCSharpKeywords.append(__literal("continue"));
+	_p->lCSharpKeywords.append(__literal("decimal"));
+	_p->lCSharpKeywords.append(__literal("default"));
+	_p->lCSharpKeywords.append(__literal("delegate"));
+	_p->lCSharpKeywords.append(__literal("do"));
+	_p->lCSharpKeywords.append(__literal("double"));
+	_p->lCSharpKeywords.append(__literal("dynamic"));
+	_p->lCSharpKeywords.append(__literal("else"));
+	_p->lCSharpKeywords.append(__literal("enum"));
+	_p->lCSharpKeywords.append(__literal("event"));
+	_p->lCSharpKeywords.append(__literal("explicit"));
+	_p->lCSharpKeywords.append(__literal("extern"));
+	_p->lCSharpKeywords.append(__literal("false"));
+	_p->lCSharpKeywords.append(__literal("finally"));
+	_p->lCSharpKeywords.append(__literal("fixed"));
+	_p->lCSharpKeywords.append(__literal("float"));
+	_p->lCSharpKeywords.append(__literal("for"));
+	_p->lCSharpKeywords.append(__literal("foreach"));
+	_p->lCSharpKeywords.append(__literal("get"));
+	_p->lCSharpKeywords.append(__literal("goto"));
+	_p->lCSharpKeywords.append(__literal("if"));
+	_p->lCSharpKeywords.append(__literal("implicit"));
+	_p->lCSharpKeywords.append(__literal("in"));
+	_p->lCSharpKeywords.append(__literal("init"));
+	_p->lCSharpKeywords.append(__literal("int"));
+	_p->lCSharpKeywords.append(__literal("interface"));
+	_p->lCSharpKeywords.append(__literal("internal"));
+	_p->lCSharpKeywords.append(__literal("is"));
+	_p->lCSharpKeywords.append(__literal("lock"));
+	_p->lCSharpKeywords.append(__literal("long"));
+	_p->lCSharpKeywords.append(__literal("nameof"));
+	_p->lCSharpKeywords.append(__literal("namespace"));
+	_p->lCSharpKeywords.append(__literal("new"));
+	_p->lCSharpKeywords.append(__literal("null"));
+	_p->lCSharpKeywords.append(__literal("object"));
+	_p->lCSharpKeywords.append(__literal("operator"));
+	_p->lCSharpKeywords.append(__literal("out"));
+	_p->lCSharpKeywords.append(__literal("override"));
+	_p->lCSharpKeywords.append(__literal("params"));
+	_p->lCSharpKeywords.append(__literal("partial"));
+	_p->lCSharpKeywords.append(__literal("private"));
+	_p->lCSharpKeywords.append(__literal("protected"));
+	_p->lCSharpKeywords.append(__literal("public"));
+	_p->lCSharpKeywords.append(__literal("readonly"));
+	_p->lCSharpKeywords.append(__literal("record"));
+	_p->lCSharpKeywords.append(__literal("ref"));
+	_p->lCSharpKeywords.append(__literal("required"));
+	_p->lCSharpKeywords.append(__literal("return"));
+	_p->lCSharpKeywords.append(__literal("sbyte"));
+	_p->lCSharpKeywords.append(__literal("sealed"));
+	_p->lCSharpKeywords.append(__literal("set"));
+	_p->lCSharpKeywords.append(__literal("short"));
+	_p->lCSharpKeywords.append(__literal("sizeof"));
+	_p->lCSharpKeywords.append(__literal("stackalloc"));
+	_p->lCSharpKeywords.append(__literal("static"));
+	_p->lCSharpKeywords.append(__literal("string"));
+	_p->lCSharpKeywords.append(__literal("struct"));
+	_p->lCSharpKeywords.append(__literal("switch"));
+	_p->lCSharpKeywords.append(__literal("this"));
+	_p->lCSharpKeywords.append(__literal("throw"));
+	_p->lCSharpKeywords.append(__literal("true"));
+	_p->lCSharpKeywords.append(__literal("try"));
+	_p->lCSharpKeywords.append(__literal("typeof"));
+	_p->lCSharpKeywords.append(__literal("uint"));
+	_p->lCSharpKeywords.append(__literal("ulong"));
+	_p->lCSharpKeywords.append(__literal("unchecked"));
+	_p->lCSharpKeywords.append(__literal("unsafe"));
+	_p->lCSharpKeywords.append(__literal("ushort"));
+	_p->lCSharpKeywords.append(__literal("using"));
+	_p->lCSharpKeywords.append(__literal("var"));
+	_p->lCSharpKeywords.append(__literal("virtual"));
+	_p->lCSharpKeywords.append(__literal("void"));
+	_p->lCSharpKeywords.append(__literal("volatile"));
+	_p->lCSharpKeywords.append(__literal("when"));
+	_p->lCSharpKeywords.append(__literal("where"));
+	_p->lCSharpKeywords.append(__literal("while"));
+	_p->lCSharpKeywords.append(__literal("with"));
+	_p->lCSharpKeywords.append(__literal("yield"));
+
+	// addKeywordCompletions() relies on the list being sorted
+	_p->lCSharpKeywords.sort();
+}
+
 C3SymbolScope * C3SymbolManager::storeLockedResolveFileContext(
 		const QString &szFileName,
 		int uRow
@@ -1513,6 +1680,8 @@ void C3SymbolManager::processPerformCompletionRequest(C3SymbolManagerRequestPerf
 	switch(pRequest->language())
 	{
 		case C3Symbol::CSharp:
+			if(_p->lCSharpKeywords.isEmpty())
+				buildCSharpKeywordList();
 		break;
 		case C3Symbol::Cpp:
 			if(_p->lCPPKeywords.isEmpty())
@@ -1521,6 +1690,8 @@ void C3SymbolManager::processPerformCompletionRequest(C3SymbolManagerRequestPerf
 		case C3Symbol::InvalidLanguage:
 		break;
 		case C3Symbol::Java:
+			if(_p->lJavaKeywords.isEmpty())
+				buildJavaKeywordList();
 		break;
 		case C3Symbol::Javascript:
 		break;
@@ -1621,6 +1792,20 @@ void C3SymbolManager::processPerformCompletionRequest(C3SymbolManagerRequestPerf
 							uCompletionFlags
 						);
 
+				bCompleted = false;
+			break;
+			case C3Symbol::Java:
+			case C3Symbol::CSharp:
+				if(!pContext->szText.isEmpty())
+					addKeywordCompletions(
+							pCompletions,
+							(pRequest->language() == C3Symbol::Java) ? _p->lJavaKeywords : _p->lCSharpKeywords,
+							pContext->szText,
+							0,
+							uCompletionFlags
+						);
+
+				// symbols come from the flat completion below
 				bCompleted = false;
 			break;
 			default:
