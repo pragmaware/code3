@@ -335,6 +335,8 @@ void C3TextEditorFactory::fillModeByExtensionMap()
 	_p->oModeByExtensionMap.insert("sh","bash");
 	_p->oModeByExtensionMap.insert("xml","xml");
 	_p->oModeByExtensionMap.insert("xaml","xml");
+	_p->oModeByExtensionMap.insert("csproj","xml");
+	_p->oModeByExtensionMap.insert("cshtml","xml");
 	_p->oModeByExtensionMap.insert("sql","sql");
 	_p->oModeByExtensionMap.insert("tsql","sql");
 	_p->oModeByExtensionMap.insert("py","python");
@@ -443,6 +445,8 @@ void C3TextEditorFactory::fillExtensionMap()
 	_p->oExtensionMap.insert("sh",PerfectMatch);
 	_p->oExtensionMap.insert("xml",PerfectMatch);
 	_p->oExtensionMap.insert("xaml",PerfectMatch);
+	_p->oExtensionMap.insert("csproj",PerfectMatch);
+	_p->oExtensionMap.insert("cshtml",PerfectMatch);
 	_p->oExtensionMap.insert("sql",PerfectMatch);
 	_p->oExtensionMap.insert("top",PerfectMatch);
 	_p->oExtensionMap.insert("vhdl",PerfectMatch);
